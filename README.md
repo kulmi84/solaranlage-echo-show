@@ -49,4 +49,11 @@ Die Abbildungen zeigen Momentaufnahmen. Das kleine Widget ist ein Gerätefoto; d
 
 HACS installiert die Home-Assistant-Integration. Alexa-Skill und Widget werden separat bereitgestellt. Den aktuellen Stand und die noch offenen Schritte findest du im [Projektstatus](docs/ALEXA-STATUS.md).
 
+### FHEM
+
+Für FHEM gibt es einen [Community-Adapter mit Anleitung](examples/fhem/README.md).
+Er liest die Solardaten direkt aus FHEM und überträgt sie an den
+Solaranlagen-Kontodienst. Vielen Dank an Michael für den Adapter, die
+Anleitung und die Tests am Echo Show 8.
+
 [Ausführlicher Änderungsverlauf](CHANGELOG.md) · [Eigene Infrastruktur](docs/EINFACH-EINRICHTEN.md) · [Datenschutz](https://solaranlage-kontodienst.kulmi84.workers.dev/privacy) · [Lizenz](LICENSE)
