@@ -55,3 +55,8 @@ Umgesetzt: Rechts wischen öffnet Monat/Jahr, links wischen führt zurück.
 Die Seite zeigt Energiewerte für PV/BKW, Haus, Netz und Akku. Neue Ermittlung
 alle sechs Stunden; Live-/Tageswerte bleiben auf der ersten Seite im Minutentakt.
 Datenquellen, Zeiträume und Rückkehr stehen in [MONAT-JAHR.md](MONAT-JAHR.md).
+
+## Idee 4: Uhrzeit und Datum im Vollbild
+
+Entwurf einer optionalen 24-Stunden-Uhr mit Wochentag und Datum.
+[Platzierung und offene Entscheidungen](VOLLBILD-UHR-ENTWURF.md)
