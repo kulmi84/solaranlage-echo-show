@@ -1,13 +1,23 @@
 # Optionale Uhrzeit und Datum im Vollbild
 
-## Vorschlag für die Kopfzeile
+## Entwürfe für die Kopfzeile
 
-![Entwurf der Vollbildansicht. Uhrzeit, Wochentag und Datum stehen rechts neben „Solaranlage“.](screenshots/vollbild-uhr-entwurf.png)
+### Entwurf 1 – Angaben neben dem Titel
 
-Die aktuelle Uhrzeit, der Wochentag und das Datum stehen direkt rechts neben
-„Solaranlage“ in derselben Zeile. Die Schrift ist gut lesbar, bleibt aber
-kleiner als der Titel. Der Link „Monat/Jahr“ steht weiterhin rechts.
-Standardmäßig ist die Uhr ausgeschaltet und die bisherige Ansicht erscheint.
+![Uhrzeit, Wochentag und Datum rechts neben „Solaranlage“.](screenshots/vollbild-uhr-entwurf.png)
+
+Uhrzeit, Wochentag und Datum stehen in kleinerer Schrift direkt rechts neben
+„Solaranlage“ in derselben Zeile.
+
+### Entwurf 2 – Mittige Uhr
+
+![Mittige Uhr in Titelgröße. Wochentag und Datum stehen auf Höhe von „LIVE“.](screenshots/vollbild-uhr-entwurf-2.png)
+
+Die Uhr steht mittig und hat dieselbe Schriftgröße wie „Solaranlage“.
+Wochentag und Datum stehen darunter auf Höhe von „LIVE“.
+
+In beiden Varianten steht „Monat/Jahr“ rechts. Standardmäßig ist die Uhr
+ausgeschaltet und die bisherige Ansicht erscheint.
 
 Die Uhr zeigt die lokale Gerätezeit des Echo im 24-Stunden-Format.
 „Stand“ unten in der Ansicht zeigt weiterhin den Zeitpunkt der letzten
