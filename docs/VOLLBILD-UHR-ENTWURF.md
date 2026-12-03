@@ -2,9 +2,7 @@
 
 ## Vorschlag für die Kopfzeile
 
-```text
-Solaranlage   09:01 · Do., 3. Dezember                    Monat/Jahr →
-```
+![Entwurf der Vollbildansicht. Uhrzeit, Wochentag und Datum stehen rechts neben „Solaranlage“.](screenshots/vollbild-uhr-entwurf.png)
 
 Die aktuelle Uhrzeit, der Wochentag und das Datum stehen direkt rechts neben
 „Solaranlage“ in derselben Zeile. Die Schrift ist gut lesbar, bleibt aber
