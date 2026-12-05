@@ -1,7 +1,7 @@
 {
   "domain": "solaranlage_echo",
   "name": "Solaranlage Echo Show",
-  "version": "1.0.15",
+  "version": "1.2.0",
   "codeowners": [
     "@kulmi84"
   ],
