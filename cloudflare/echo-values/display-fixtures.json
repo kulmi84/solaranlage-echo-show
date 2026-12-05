@@ -1,0 +1,1034 @@
+[
+  {
+    "raw": {
+      "power_w": 0,
+      "pv_dc_w": null,
+      "bkw_w": 3304.692051529665,
+      "home_w": 4120.0253637018,
+      "grid_import_w": 9274.720968574915,
+      "grid_export_w": 4055.44085670279,
+      "battery_charge_w": 1696.0931733371287,
+      "battery_discharge_w": 2413.1647676831735,
+      "battery_soc": 72.5,
+      "today_pv_kwh": 1498.0788990758167,
+      "today_home_kwh": null,
+      "today_grid_import_kwh": 821.0656810353818,
+      "today_grid_export_kwh": 1041.9815534000063,
+      "today_battery_charge_kwh": 1424.1639825570603,
+      "today_battery_discharge_kwh": 1786.9414535614158,
+      "energy_date": "2026-12-05"
+    },
+    "display": {
+      "version": 1,
+      "kind": "live",
+      "energy_date": "2026-12-05",
+      "small": {
+        "solar": "0 W",
+        "home": "4,12 kW",
+        "battery": "73 %"
+      },
+      "power": {
+        "power_w": "0 W",
+        "pv_dc_w": "—",
+        "bkw_w": "3,30 kW",
+        "home_w": "4,12 kW",
+        "grid_import_w": "9,27 kW",
+        "grid_export_w": "4,06 kW",
+        "battery_charge_w": "1,70 kW",
+        "battery_discharge_w": "2,41 kW"
+      },
+      "battery": "72 %",
+      "energy": {
+        "today_pv_kwh": "1498,08 kWh",
+        "today_home_kwh": "—",
+        "today_grid_import_kwh": "821,07 kWh",
+        "today_grid_export_kwh": "1041,98 kWh",
+        "today_battery_charge_kwh": "1424,16 kWh",
+        "today_battery_discharge_kwh": "1786,94 kWh"
+      }
+    },
+    "history": {
+      "kind": "history",
+      "month_id": "2026-12",
+      "year_id": "2026",
+      "month_pv_kwh": null,
+      "month_home_kwh": 83771.78819138087,
+      "month_grid_import_kwh": 9519.291389153073,
+      "month_grid_export_kwh": 85317.85577566676,
+      "month_battery_charge_kwh": 66598.05943942502,
+      "month_battery_discharge_kwh": 2108.5197051928017,
+      "year_pv_kwh": 6806.923214116656,
+      "year_home_kwh": 20816.307040117976,
+      "year_grid_import_kwh": 71523.90418663062,
+      "year_grid_export_kwh": 44990.76359570439,
+      "year_battery_charge_kwh": 49330.10913321133,
+      "year_battery_discharge_kwh": 60071.65725463067
+    },
+    "historyDisplay": {
+      "version": 1,
+      "kind": "history",
+      "month_id": "2026-12",
+      "year_id": "2026",
+      "energy": {
+        "month_pv_kwh": "—",
+        "month_home_kwh": "83.771,79",
+        "month_grid_import_kwh": "9.519,29",
+        "month_grid_export_kwh": "85.317,86",
+        "month_battery_charge_kwh": "66.598,06",
+        "month_battery_discharge_kwh": "2.108,52",
+        "year_pv_kwh": "6.806,92",
+        "year_home_kwh": "20.816,31",
+        "year_grid_import_kwh": "71.523,90",
+        "year_grid_export_kwh": "44.990,76",
+        "year_battery_charge_kwh": "49.330,11",
+        "year_battery_discharge_kwh": "60.071,66"
+      }
+    }
+  },
+  {
+    "raw": {
+      "power_w": -0.0,
+      "pv_dc_w": 8381.38923124963,
+      "bkw_w": 8447.271223694743,
+      "home_w": 7713.5049248145815,
+      "grid_import_w": 4478.00154283432,
+      "grid_export_w": 7550.7083680902,
+      "battery_charge_w": 5212.525096151035,
+      "battery_discharge_w": 4225.159968355067,
+      "battery_soc": 72.5,
+      "today_pv_kwh": 438.35108879718643,
+      "today_home_kwh": 330.8598651667194,
+      "today_grid_import_kwh": 945.0868500539744,
+      "today_grid_export_kwh": 155.8780008270324,
+      "today_battery_charge_kwh": 150.82457936016104,
+      "today_battery_discharge_kwh": 702.14792548718,
+      "energy_date": "2026-12-05"
+    },
+    "display": {
+      "version": 1,
+      "kind": "live",
+      "energy_date": "2026-12-05",
+      "small": {
+        "solar": "0 W",
+        "home": "7,71 kW",
+        "battery": "73 %"
+      },
+      "power": {
+        "power_w": "0 W",
+        "pv_dc_w": "8,38 kW",
+        "bkw_w": "8,45 kW",
+        "home_w": "7,71 kW",
+        "grid_import_w": "4,48 kW",
+        "grid_export_w": "7,55 kW",
+        "battery_charge_w": "5,21 kW",
+        "battery_discharge_w": "4,23 kW"
+      },
+      "battery": "72 %",
+      "energy": {
+        "today_pv_kwh": "438,35 kWh",
+        "today_home_kwh": "330,86 kWh",
+        "today_grid_import_kwh": "945,09 kWh",
+        "today_grid_export_kwh": "155,88 kWh",
+        "today_battery_charge_kwh": "150,82 kWh",
+        "today_battery_discharge_kwh": "702,15 kWh"
+      }
+    },
+    "history": {
+      "kind": "history",
+      "month_id": "2026-12",
+      "year_id": "2026",
+      "month_pv_kwh": 88295.52573943384,
+      "month_home_kwh": 65132.23468948858,
+      "month_grid_import_kwh": 15914.117826017904,
+      "month_grid_export_kwh": 84488.11480744019,
+      "month_battery_charge_kwh": 94382.48475882054,
+      "month_battery_discharge_kwh": 85072.15387484593,
+      "year_pv_kwh": 54124.46839893737,
+      "year_home_kwh": 22559.327462609435,
+      "year_grid_import_kwh": 65308.16923581907,
+      "year_grid_export_kwh": 9633.53668040826,
+      "year_battery_charge_kwh": 92746.72087820567,
+      "year_battery_discharge_kwh": 72563.96189804164
+    },
+    "historyDisplay": {
+      "version": 1,
+      "kind": "history",
+      "month_id": "2026-12",
+      "year_id": "2026",
+      "energy": {
+        "month_pv_kwh": "88.295,53",
+        "month_home_kwh": "65.132,23",
+        "month_grid_import_kwh": "15.914,12",
+        "month_grid_export_kwh": "84.488,11",
+        "month_battery_charge_kwh": "94.382,48",
+        "month_battery_discharge_kwh": "85.072,15",
+        "year_pv_kwh": "54.124,47",
+        "year_home_kwh": "22.559,33",
+        "year_grid_import_kwh": "65.308,17",
+        "year_grid_export_kwh": "9.633,54",
+        "year_battery_charge_kwh": "92.746,72",
+        "year_battery_discharge_kwh": "72.563,96"
+      }
+    }
+  },
+  {
+    "raw": {
+      "power_w": 0.5,
+      "pv_dc_w": 7956.844720278644,
+      "bkw_w": 8637.68328065487,
+      "home_w": 6037.360133285119,
+      "grid_import_w": 3711.4583485030817,
+      "grid_export_w": 1771.195396359606,
+      "battery_charge_w": 8357.85590707858,
+      "battery_discharge_w": 2904.6876224088014,
+      "battery_soc": 72.5,
+      "today_pv_kwh": 1745.8606429413137,
+      "today_home_kwh": 1780.871544501621,
+      "today_grid_import_kwh": 1792.216721749426,
+      "today_grid_export_kwh": 469.1071585571549,
+      "today_battery_charge_kwh": 1367.2763253099947,
+      "today_battery_discharge_kwh": 1552.6136015573868,
+      "energy_date": "2026-12-05"
+    },
+    "display": {
+      "version": 1,
+      "kind": "live",
+      "energy_date": "2026-12-05",
+      "small": {
+        "solar": "1 W",
+        "home": "6,04 kW",
+        "battery": "73 %"
+      },
+      "power": {
+        "power_w": "0 W",
+        "pv_dc_w": "7,96 kW",
+        "bkw_w": "8,64 kW",
+        "home_w": "6,04 kW",
+        "grid_import_w": "3,71 kW",
+        "grid_export_w": "1,77 kW",
+        "battery_charge_w": "8,36 kW",
+        "battery_discharge_w": "2,90 kW"
+      },
+      "battery": "72 %",
+      "energy": {
+        "today_pv_kwh": "1745,86 kWh",
+        "today_home_kwh": "1780,87 kWh",
+        "today_grid_import_kwh": "1792,22 kWh",
+        "today_grid_export_kwh": "469,11 kWh",
+        "today_battery_charge_kwh": "1367,28 kWh",
+        "today_battery_discharge_kwh": "1552,61 kWh"
+      }
+    },
+    "history": {
+      "kind": "history",
+      "month_id": "2026-12",
+      "year_id": "2026",
+      "month_pv_kwh": 22758.156330804035,
+      "month_home_kwh": 79276.88487252596,
+      "month_grid_import_kwh": 51104.35717464172,
+      "month_grid_export_kwh": 6655.93322950736,
+      "month_battery_charge_kwh": 26610.169997280453,
+      "month_battery_discharge_kwh": 8031.1725696595395,
+      "year_pv_kwh": 32838.75391328031,
+      "year_home_kwh": 55951.5688524118,
+      "year_grid_import_kwh": 88660.9202013211,
+      "year_grid_export_kwh": 24164.757154358074,
+      "year_battery_charge_kwh": 61896.967979681096,
+      "year_battery_discharge_kwh": 57675.89751893312
+    },
+    "historyDisplay": {
+      "version": 1,
+      "kind": "history",
+      "month_id": "2026-12",
+      "year_id": "2026",
+      "energy": {
+        "month_pv_kwh": "22.758,16",
+        "month_home_kwh": "79.276,88",
+        "month_grid_import_kwh": "51.104,36",
+        "month_grid_export_kwh": "6.655,93",
+        "month_battery_charge_kwh": "26.610,17",
+        "month_battery_discharge_kwh": "8.031,17",
+        "year_pv_kwh": "32.838,75",
+        "year_home_kwh": "55.951,57",
+        "year_grid_import_kwh": "88.660,92",
+        "year_grid_export_kwh": "24.164,76",
+        "year_battery_charge_kwh": "61.896,97",
+        "year_battery_discharge_kwh": "57.675,90"
+      }
+    }
+  },
+  {
+    "raw": {
+      "power_w": 2.5,
+      "pv_dc_w": 479.3600877956983,
+      "bkw_w": 1048.395668818879,
+      "home_w": 4269.681428639021,
+      "grid_import_w": 2391.9225846843497,
+      "grid_export_w": 5198.846035116212,
+      "battery_charge_w": 842.2417874968958,
+      "battery_discharge_w": 8061.386431362197,
+      "battery_soc": 72.5,
+      "today_pv_kwh": 510.36557631810496,
+      "today_home_kwh": 967.8322611096982,
+      "today_grid_import_kwh": 1777.9395592243472,
+      "today_grid_export_kwh": 568.6422526745622,
+      "today_battery_charge_kwh": 1839.2645449373924,
+      "today_battery_discharge_kwh": 848.7959413856727,
+      "energy_date": "2026-12-05"
+    },
+    "display": {
+      "version": 1,
+      "kind": "live",
+      "energy_date": "2026-12-05",
+      "small": {
+        "solar": "3 W",
+        "home": "4,27 kW",
+        "battery": "73 %"
+      },
+      "power": {
+        "power_w": "2 W",
+        "pv_dc_w": "479 W",
+        "bkw_w": "1,05 kW",
+        "home_w": "4,27 kW",
+        "grid_import_w": "2,39 kW",
+        "grid_export_w": "5,20 kW",
+        "battery_charge_w": "842 W",
+        "battery_discharge_w": "8,06 kW"
+      },
+      "battery": "72 %",
+      "energy": {
+        "today_pv_kwh": "510,37 kWh",
+        "today_home_kwh": "967,83 kWh",
+        "today_grid_import_kwh": "1777,94 kWh",
+        "today_grid_export_kwh": "568,64 kWh",
+        "today_battery_charge_kwh": "1839,26 kWh",
+        "today_battery_discharge_kwh": "848,80 kWh"
+      }
+    },
+    "history": {
+      "kind": "history",
+      "month_id": "2026-12",
+      "year_id": "2026",
+      "month_pv_kwh": 68208.49550799551,
+      "month_home_kwh": 74635.34646837988,
+      "month_grid_import_kwh": 44283.252087417015,
+      "month_grid_export_kwh": 27325.580219115887,
+      "month_battery_charge_kwh": 72052.03512389309,
+      "month_battery_discharge_kwh": 98377.12409476786,
+      "year_pv_kwh": 58834.84268893159,
+      "year_home_kwh": 32041.038523619634,
+      "year_grid_import_kwh": 72900.18697351542,
+      "year_grid_export_kwh": 81347.69638611986,
+      "year_battery_charge_kwh": 82753.79380374965,
+      "year_battery_discharge_kwh": 60197.792973293304
+    },
+    "historyDisplay": {
+      "version": 1,
+      "kind": "history",
+      "month_id": "2026-12",
+      "year_id": "2026",
+      "energy": {
+        "month_pv_kwh": "68.208,50",
+        "month_home_kwh": "74.635,35",
+        "month_grid_import_kwh": "44.283,25",
+        "month_grid_export_kwh": "27.325,58",
+        "month_battery_charge_kwh": "72.052,04",
+        "month_battery_discharge_kwh": "98.377,12",
+        "year_pv_kwh": "58.834,84",
+        "year_home_kwh": "32.041,04",
+        "year_grid_import_kwh": "72.900,19",
+        "year_grid_export_kwh": "81.347,70",
+        "year_battery_charge_kwh": "82.753,79",
+        "year_battery_discharge_kwh": "60.197,79"
+      }
+    }
+  },
+  {
+    "raw": {
+      "power_w": 999.5,
+      "pv_dc_w": null,
+      "bkw_w": 9823.761903298115,
+      "home_w": 6801.036096974239,
+      "grid_import_w": 2703.403524728455,
+      "grid_export_w": 370.6006772447812,
+      "battery_charge_w": 7641.932787478403,
+      "battery_discharge_w": 9009.698596710245,
+      "battery_soc": 72.5,
+      "today_pv_kwh": 81.47689578819639,
+      "today_home_kwh": null,
+      "today_grid_import_kwh": 1262.7003968246738,
+      "today_grid_export_kwh": 586.9284999740419,
+      "today_battery_charge_kwh": 1979.939462963883,
+      "today_battery_discharge_kwh": 1241.6651957923877,
+      "energy_date": "2026-12-05"
+    },
+    "display": {
+      "version": 1,
+      "kind": "live",
+      "energy_date": "2026-12-05",
+      "small": {
+        "solar": "1000 W",
+        "home": "6,80 kW",
+        "battery": "73 %"
+      },
+      "power": {
+        "power_w": "1000 W",
+        "pv_dc_w": "—",
+        "bkw_w": "9,82 kW",
+        "home_w": "6,80 kW",
+        "grid_import_w": "2,70 kW",
+        "grid_export_w": "371 W",
+        "battery_charge_w": "7,64 kW",
+        "battery_discharge_w": "9,01 kW"
+      },
+      "battery": "72 %",
+      "energy": {
+        "today_pv_kwh": "81,48 kWh",
+        "today_home_kwh": "—",
+        "today_grid_import_kwh": "1262,70 kWh",
+        "today_grid_export_kwh": "586,93 kWh",
+        "today_battery_charge_kwh": "1979,94 kWh",
+        "today_battery_discharge_kwh": "1241,67 kWh"
+      }
+    },
+    "history": {
+      "kind": "history",
+      "month_id": "2026-12",
+      "year_id": "2026",
+      "month_pv_kwh": null,
+      "month_home_kwh": 92560.66902663452,
+      "month_grid_import_kwh": 45117.998968846,
+      "month_grid_export_kwh": 72866.91293768206,
+      "month_battery_charge_kwh": 88164.0518818384,
+      "month_battery_discharge_kwh": 59664.14056394944,
+      "year_pv_kwh": 47383.77878124526,
+      "year_home_kwh": 86800.1175967852,
+      "year_grid_import_kwh": 98082.90247873335,
+      "year_grid_export_kwh": 38908.984654135806,
+      "year_battery_charge_kwh": 28467.337409005588,
+      "year_battery_discharge_kwh": 77451.04729900812
+    },
+    "historyDisplay": {
+      "version": 1,
+      "kind": "history",
+      "month_id": "2026-12",
+      "year_id": "2026",
+      "energy": {
+        "month_pv_kwh": "—",
+        "month_home_kwh": "92.560,67",
+        "month_grid_import_kwh": "45.118,00",
+        "month_grid_export_kwh": "72.866,91",
+        "month_battery_charge_kwh": "88.164,05",
+        "month_battery_discharge_kwh": "59.664,14",
+        "year_pv_kwh": "47.383,78",
+        "year_home_kwh": "86.800,12",
+        "year_grid_import_kwh": "98.082,90",
+        "year_grid_export_kwh": "38.908,98",
+        "year_battery_charge_kwh": "28.467,34",
+        "year_battery_discharge_kwh": "77.451,05"
+      }
+    }
+  },
+  {
+    "raw": {
+      "power_w": 999.999,
+      "pv_dc_w": 2809.1031020958358,
+      "bkw_w": 2519.9003873257097,
+      "home_w": 4625.499820386991,
+      "grid_import_w": 9399.41037219058,
+      "grid_export_w": 9225.079331385072,
+      "battery_charge_w": 7738.240107915935,
+      "battery_discharge_w": 5712.359032891984,
+      "battery_soc": 72.5,
+      "today_pv_kwh": 1838.5133753395796,
+      "today_home_kwh": 520.6094977023346,
+      "today_grid_import_kwh": 1716.5628149077036,
+      "today_grid_export_kwh": 812.2666586305995,
+      "today_battery_charge_kwh": 1724.3824712110431,
+      "today_battery_discharge_kwh": 1182.0117065733489,
+      "energy_date": "2026-12-05"
+    },
+    "display": {
+      "version": 1,
+      "kind": "live",
+      "energy_date": "2026-12-05",
+      "small": {
+        "solar": "1000 W",
+        "home": "4,63 kW",
+        "battery": "73 %"
+      },
+      "power": {
+        "power_w": "1000 W",
+        "pv_dc_w": "2,81 kW",
+        "bkw_w": "2,52 kW",
+        "home_w": "4,63 kW",
+        "grid_import_w": "9,40 kW",
+        "grid_export_w": "9,23 kW",
+        "battery_charge_w": "7,74 kW",
+        "battery_discharge_w": "5,71 kW"
+      },
+      "battery": "72 %",
+      "energy": {
+        "today_pv_kwh": "1838,51 kWh",
+        "today_home_kwh": "520,61 kWh",
+        "today_grid_import_kwh": "1716,56 kWh",
+        "today_grid_export_kwh": "812,27 kWh",
+        "today_battery_charge_kwh": "1724,38 kWh",
+        "today_battery_discharge_kwh": "1182,01 kWh"
+      }
+    },
+    "history": {
+      "kind": "history",
+      "month_id": "2026-12",
+      "year_id": "2026",
+      "month_pv_kwh": 57921.06436194467,
+      "month_home_kwh": 19708.78962685806,
+      "month_grid_import_kwh": 58915.43922757682,
+      "month_grid_export_kwh": 7221.072021157771,
+      "month_battery_charge_kwh": 5307.097152473872,
+      "month_battery_discharge_kwh": 44023.92191245773,
+      "year_pv_kwh": 8869.339532623677,
+      "year_home_kwh": 1867.9287200546569,
+      "year_grid_import_kwh": 78055.04381321023,
+      "year_grid_export_kwh": 34272.800497477794,
+      "year_battery_charge_kwh": 58147.31880968795,
+      "year_battery_discharge_kwh": 1297.7846949290495
+    },
+    "historyDisplay": {
+      "version": 1,
+      "kind": "history",
+      "month_id": "2026-12",
+      "year_id": "2026",
+      "energy": {
+        "month_pv_kwh": "57.921,06",
+        "month_home_kwh": "19.708,79",
+        "month_grid_import_kwh": "58.915,44",
+        "month_grid_export_kwh": "7.221,07",
+        "month_battery_charge_kwh": "5.307,10",
+        "month_battery_discharge_kwh": "44.023,92",
+        "year_pv_kwh": "8.869,34",
+        "year_home_kwh": "1.867,93",
+        "year_grid_import_kwh": "78.055,04",
+        "year_grid_export_kwh": "34.272,80",
+        "year_battery_charge_kwh": "58.147,32",
+        "year_battery_discharge_kwh": "1.297,78"
+      }
+    }
+  },
+  {
+    "raw": {
+      "power_w": 1000,
+      "pv_dc_w": 6458.829832466042,
+      "bkw_w": 3284.885024252766,
+      "home_w": 8591.577024149794,
+      "grid_import_w": 8820.973486319592,
+      "grid_export_w": 9179.631088674902,
+      "battery_charge_w": 7267.856801822837,
+      "battery_discharge_w": 3044.2768767780804,
+      "battery_soc": 72.5,
+      "today_pv_kwh": 1382.302578576939,
+      "today_home_kwh": 599.0305288428704,
+      "today_grid_import_kwh": 760.9187723116348,
+      "today_grid_export_kwh": 1631.4295410951497,
+      "today_battery_charge_kwh": 1015.4935643484308,
+      "today_battery_discharge_kwh": 751.1067767009381,
+      "energy_date": "2026-12-05"
+    },
+    "display": {
+      "version": 1,
+      "kind": "live",
+      "energy_date": "2026-12-05",
+      "small": {
+        "solar": "1,00 kW",
+        "home": "8,59 kW",
+        "battery": "73 %"
+      },
+      "power": {
+        "power_w": "1,00 kW",
+        "pv_dc_w": "6,46 kW",
+        "bkw_w": "3,28 kW",
+        "home_w": "8,59 kW",
+        "grid_import_w": "8,82 kW",
+        "grid_export_w": "9,18 kW",
+        "battery_charge_w": "7,27 kW",
+        "battery_discharge_w": "3,04 kW"
+      },
+      "battery": "72 %",
+      "energy": {
+        "today_pv_kwh": "1382,30 kWh",
+        "today_home_kwh": "599,03 kWh",
+        "today_grid_import_kwh": "760,92 kWh",
+        "today_grid_export_kwh": "1631,43 kWh",
+        "today_battery_charge_kwh": "1015,49 kWh",
+        "today_battery_discharge_kwh": "751,11 kWh"
+      }
+    },
+    "history": {
+      "kind": "history",
+      "month_id": "2026-12",
+      "year_id": "2026",
+      "month_pv_kwh": 52130.18543172745,
+      "month_home_kwh": 53172.63914163629,
+      "month_grid_import_kwh": 53480.122659412424,
+      "month_grid_export_kwh": 28952.776470782137,
+      "month_battery_charge_kwh": 9673.065199960307,
+      "month_battery_discharge_kwh": 69122.91964247017,
+      "year_pv_kwh": 16599.164511903997,
+      "year_home_kwh": 10018.034065298974,
+      "year_grid_import_kwh": 79563.22710653204,
+      "year_grid_export_kwh": 16507.115880530844,
+      "year_battery_charge_kwh": 13427.687938543131,
+      "year_battery_discharge_kwh": 42563.07145810251
+    },
+    "historyDisplay": {
+      "version": 1,
+      "kind": "history",
+      "month_id": "2026-12",
+      "year_id": "2026",
+      "energy": {
+        "month_pv_kwh": "52.130,19",
+        "month_home_kwh": "53.172,64",
+        "month_grid_import_kwh": "53.480,12",
+        "month_grid_export_kwh": "28.952,78",
+        "month_battery_charge_kwh": "9.673,07",
+        "month_battery_discharge_kwh": "69.122,92",
+        "year_pv_kwh": "16.599,16",
+        "year_home_kwh": "10.018,03",
+        "year_grid_import_kwh": "79.563,23",
+        "year_grid_export_kwh": "16.507,12",
+        "year_battery_charge_kwh": "13.427,69",
+        "year_battery_discharge_kwh": "42.563,07"
+      }
+    }
+  },
+  {
+    "raw": {
+      "power_w": 1005,
+      "pv_dc_w": 5560.199137709236,
+      "bkw_w": 8311.425702683939,
+      "home_w": 6744.105631461226,
+      "grid_import_w": 2713.0772986893935,
+      "grid_export_w": 4520.192110514394,
+      "battery_charge_w": 2641.347368327678,
+      "battery_discharge_w": 2426.26524394014,
+      "battery_soc": 72.5,
+      "today_pv_kwh": 694.0317696649095,
+      "today_home_kwh": 89.95752331056516,
+      "today_grid_import_kwh": 789.5824864166565,
+      "today_grid_export_kwh": 639.791366220344,
+      "today_battery_charge_kwh": 1879.6295873084139,
+      "today_battery_discharge_kwh": 1932.918142497734,
+      "energy_date": "2026-12-05"
+    },
+    "display": {
+      "version": 1,
+      "kind": "live",
+      "energy_date": "2026-12-05",
+      "small": {
+        "solar": "1,01 kW",
+        "home": "6,74 kW",
+        "battery": "73 %"
+      },
+      "power": {
+        "power_w": "1,00 kW",
+        "pv_dc_w": "5,56 kW",
+        "bkw_w": "8,31 kW",
+        "home_w": "6,74 kW",
+        "grid_import_w": "2,71 kW",
+        "grid_export_w": "4,52 kW",
+        "battery_charge_w": "2,64 kW",
+        "battery_discharge_w": "2,43 kW"
+      },
+      "battery": "72 %",
+      "energy": {
+        "today_pv_kwh": "694,03 kWh",
+        "today_home_kwh": "89,96 kWh",
+        "today_grid_import_kwh": "789,58 kWh",
+        "today_grid_export_kwh": "639,79 kWh",
+        "today_battery_charge_kwh": "1879,63 kWh",
+        "today_battery_discharge_kwh": "1932,92 kWh"
+      }
+    },
+    "history": {
+      "kind": "history",
+      "month_id": "2026-12",
+      "year_id": "2026",
+      "month_pv_kwh": 78926.10158418292,
+      "month_home_kwh": 42424.61582275037,
+      "month_grid_import_kwh": 9119.020906826492,
+      "month_grid_export_kwh": 78079.8980743392,
+      "month_battery_charge_kwh": 79762.90031325528,
+      "month_battery_discharge_kwh": 9080.144194978868,
+      "year_pv_kwh": 74718.91603275278,
+      "year_home_kwh": 8842.171325273484,
+      "year_grid_import_kwh": 35661.97541031363,
+      "year_grid_export_kwh": 52018.01025772808,
+      "year_battery_charge_kwh": 43878.16321135647,
+      "year_battery_discharge_kwh": 84538.83834585278
+    },
+    "historyDisplay": {
+      "version": 1,
+      "kind": "history",
+      "month_id": "2026-12",
+      "year_id": "2026",
+      "energy": {
+        "month_pv_kwh": "78.926,10",
+        "month_home_kwh": "42.424,62",
+        "month_grid_import_kwh": "9.119,02",
+        "month_grid_export_kwh": "78.079,90",
+        "month_battery_charge_kwh": "79.762,90",
+        "month_battery_discharge_kwh": "9.080,14",
+        "year_pv_kwh": "74.718,92",
+        "year_home_kwh": "8.842,17",
+        "year_grid_import_kwh": "35.661,98",
+        "year_grid_export_kwh": "52.018,01",
+        "year_battery_charge_kwh": "43.878,16",
+        "year_battery_discharge_kwh": "84.538,84"
+      }
+    }
+  },
+  {
+    "raw": {
+      "power_w": 10000000,
+      "pv_dc_w": null,
+      "bkw_w": 4048.6377451510402,
+      "home_w": 9746.18162059717,
+      "grid_import_w": 2718.1989131616533,
+      "grid_export_w": 5580.847789487178,
+      "battery_charge_w": 5333.707880930725,
+      "battery_discharge_w": 9042.06054893182,
+      "battery_soc": 72.5,
+      "today_pv_kwh": 1393.6850557850894,
+      "today_home_kwh": null,
+      "today_grid_import_kwh": 1286.964275880867,
+      "today_grid_export_kwh": 1307.9954307037542,
+      "today_battery_charge_kwh": 1698.312177250306,
+      "today_battery_discharge_kwh": 1956.1888007725017,
+      "energy_date": "2026-12-05"
+    },
+    "display": {
+      "version": 1,
+      "kind": "live",
+      "energy_date": "2026-12-05",
+      "small": {
+        "solar": "10000,00 kW",
+        "home": "9,75 kW",
+        "battery": "73 %"
+      },
+      "power": {
+        "power_w": "10000,00 kW",
+        "pv_dc_w": "—",
+        "bkw_w": "4,05 kW",
+        "home_w": "9,75 kW",
+        "grid_import_w": "2,72 kW",
+        "grid_export_w": "5,58 kW",
+        "battery_charge_w": "5,33 kW",
+        "battery_discharge_w": "9,04 kW"
+      },
+      "battery": "72 %",
+      "energy": {
+        "today_pv_kwh": "1393,69 kWh",
+        "today_home_kwh": "—",
+        "today_grid_import_kwh": "1286,96 kWh",
+        "today_grid_export_kwh": "1308,00 kWh",
+        "today_battery_charge_kwh": "1698,31 kWh",
+        "today_battery_discharge_kwh": "1956,19 kWh"
+      }
+    },
+    "history": {
+      "kind": "history",
+      "month_id": "2026-12",
+      "year_id": "2026",
+      "month_pv_kwh": null,
+      "month_home_kwh": 64265.111360737545,
+      "month_grid_import_kwh": 94158.37314265159,
+      "month_grid_export_kwh": 30095.23297951616,
+      "month_battery_charge_kwh": 99661.52800896252,
+      "month_battery_discharge_kwh": 25331.243782856473,
+      "year_pv_kwh": 97970.69978789178,
+      "year_home_kwh": 81960.1040286727,
+      "year_grid_import_kwh": 93295.32132908596,
+      "year_grid_export_kwh": 4114.277079678852,
+      "year_battery_charge_kwh": 98450.20178101295,
+      "year_battery_discharge_kwh": 6671.971212433336
+    },
+    "historyDisplay": {
+      "version": 1,
+      "kind": "history",
+      "month_id": "2026-12",
+      "year_id": "2026",
+      "energy": {
+        "month_pv_kwh": "—",
+        "month_home_kwh": "64.265,11",
+        "month_grid_import_kwh": "94.158,37",
+        "month_grid_export_kwh": "30.095,23",
+        "month_battery_charge_kwh": "99.661,53",
+        "month_battery_discharge_kwh": "25.331,24",
+        "year_pv_kwh": "97.970,70",
+        "year_home_kwh": "81.960,10",
+        "year_grid_import_kwh": "93.295,32",
+        "year_grid_export_kwh": "4.114,28",
+        "year_battery_charge_kwh": "98.450,20",
+        "year_battery_discharge_kwh": "6.671,97"
+      }
+    }
+  },
+  {
+    "raw": {
+      "power_w": 1250,
+      "pv_dc_w": 3067.478551383633,
+      "bkw_w": 5734.494982892048,
+      "home_w": 3178.264345705053,
+      "grid_import_w": 1327.360902074043,
+      "grid_export_w": 6426.606729236638,
+      "battery_charge_w": 2059.1903007050973,
+      "battery_discharge_w": 8126.963473621529,
+      "battery_soc": 72.5,
+      "today_pv_kwh": 796.2270634512012,
+      "today_home_kwh": 1789.2723803217025,
+      "today_grid_import_kwh": 444.0437218269031,
+      "today_grid_export_kwh": 1768.9392942224306,
+      "today_battery_charge_kwh": 1418.3589546592473,
+      "today_battery_discharge_kwh": 272.19079924353593,
+      "energy_date": "2026-12-05"
+    },
+    "display": {
+      "version": 1,
+      "kind": "live",
+      "energy_date": "2026-12-05",
+      "small": {
+        "solar": "1,25 kW",
+        "home": "3,18 kW",
+        "battery": "73 %"
+      },
+      "power": {
+        "power_w": "1,25 kW",
+        "pv_dc_w": "3,07 kW",
+        "bkw_w": "5,73 kW",
+        "home_w": "3,18 kW",
+        "grid_import_w": "1,33 kW",
+        "grid_export_w": "6,43 kW",
+        "battery_charge_w": "2,06 kW",
+        "battery_discharge_w": "8,13 kW"
+      },
+      "battery": "72 %",
+      "energy": {
+        "today_pv_kwh": "796,23 kWh",
+        "today_home_kwh": "1789,27 kWh",
+        "today_grid_import_kwh": "444,04 kWh",
+        "today_grid_export_kwh": "1768,94 kWh",
+        "today_battery_charge_kwh": "1418,36 kWh",
+        "today_battery_discharge_kwh": "272,19 kWh"
+      }
+    },
+    "history": {
+      "kind": "history",
+      "month_id": "2026-12",
+      "year_id": "2026",
+      "month_pv_kwh": 19930.777715777225,
+      "month_home_kwh": 91358.64250409741,
+      "month_grid_import_kwh": 64247.61354794538,
+      "month_grid_export_kwh": 44481.25669800149,
+      "month_battery_charge_kwh": 27191.288144289083,
+      "month_battery_discharge_kwh": 12278.210962447356,
+      "year_pv_kwh": 33643.3597154293,
+      "year_home_kwh": 63871.41698829377,
+      "year_grid_import_kwh": 31289.16177648856,
+      "year_grid_export_kwh": 15091.378729217153,
+      "year_battery_charge_kwh": 97394.50347199738,
+      "year_battery_discharge_kwh": 51431.27541614987
+    },
+    "historyDisplay": {
+      "version": 1,
+      "kind": "history",
+      "month_id": "2026-12",
+      "year_id": "2026",
+      "energy": {
+        "month_pv_kwh": "19.930,78",
+        "month_home_kwh": "91.358,64",
+        "month_grid_import_kwh": "64.247,61",
+        "month_grid_export_kwh": "44.481,26",
+        "month_battery_charge_kwh": "27.191,29",
+        "month_battery_discharge_kwh": "12.278,21",
+        "year_pv_kwh": "33.643,36",
+        "year_home_kwh": "63.871,42",
+        "year_grid_import_kwh": "31.289,16",
+        "year_grid_export_kwh": "15.091,38",
+        "year_battery_charge_kwh": "97.394,50",
+        "year_battery_discharge_kwh": "51.431,28"
+      }
+    }
+  },
+  {
+    "raw": {
+      "power_w": 6504.559389406413,
+      "pv_dc_w": 3393.6753238460137,
+      "bkw_w": 5813.9808903126695,
+      "home_w": 8287.876878038147,
+      "grid_import_w": 1459.2298606486477,
+      "grid_export_w": 3037.169573217413,
+      "battery_charge_w": 8688.898706398419,
+      "battery_discharge_w": 3084.5002847157552,
+      "battery_soc": 60.04205880302016,
+      "today_pv_kwh": 498.7355579954176,
+      "today_home_kwh": 971.9888497042506,
+      "today_grid_import_kwh": 1416.2410916792687,
+      "today_grid_export_kwh": 170.491525332753,
+      "today_battery_charge_kwh": 1929.637421072107,
+      "today_battery_discharge_kwh": 1918.7080069689955,
+      "energy_date": "2026-12-05"
+    },
+    "display": {
+      "version": 1,
+      "kind": "live",
+      "energy_date": "2026-12-05",
+      "small": {
+        "solar": "6,50 kW",
+        "home": "8,29 kW",
+        "battery": "60 %"
+      },
+      "power": {
+        "power_w": "6,50 kW",
+        "pv_dc_w": "3,39 kW",
+        "bkw_w": "5,81 kW",
+        "home_w": "8,29 kW",
+        "grid_import_w": "1,46 kW",
+        "grid_export_w": "3,04 kW",
+        "battery_charge_w": "8,69 kW",
+        "battery_discharge_w": "3,08 kW"
+      },
+      "battery": "60 %",
+      "energy": {
+        "today_pv_kwh": "498,74 kWh",
+        "today_home_kwh": "971,99 kWh",
+        "today_grid_import_kwh": "1416,24 kWh",
+        "today_grid_export_kwh": "170,49 kWh",
+        "today_battery_charge_kwh": "1929,64 kWh",
+        "today_battery_discharge_kwh": "1918,71 kWh"
+      }
+    },
+    "history": {
+      "kind": "history",
+      "month_id": "2026-12",
+      "year_id": "2026",
+      "month_pv_kwh": 60907.08347036757,
+      "month_home_kwh": 40797.61856810092,
+      "month_grid_import_kwh": 66594.7338464548,
+      "month_grid_export_kwh": 23067.029666773233,
+      "month_battery_charge_kwh": 65829.01500271201,
+      "month_battery_discharge_kwh": 70026.85939379122,
+      "year_pv_kwh": 44812.32900345232,
+      "year_home_kwh": 17098.53457232795,
+      "year_grid_import_kwh": 69486.31650942078,
+      "year_grid_export_kwh": 19687.004918162897,
+      "year_battery_charge_kwh": 82337.7602202149,
+      "year_battery_discharge_kwh": 84710.44674591004
+    },
+    "historyDisplay": {
+      "version": 1,
+      "kind": "history",
+      "month_id": "2026-12",
+      "year_id": "2026",
+      "energy": {
+        "month_pv_kwh": "60.907,08",
+        "month_home_kwh": "40.797,62",
+        "month_grid_import_kwh": "66.594,73",
+        "month_grid_export_kwh": "23.067,03",
+        "month_battery_charge_kwh": "65.829,02",
+        "month_battery_discharge_kwh": "70.026,86",
+        "year_pv_kwh": "44.812,33",
+        "year_home_kwh": "17.098,53",
+        "year_grid_import_kwh": "69.486,32",
+        "year_grid_export_kwh": "19.687,00",
+        "year_battery_charge_kwh": "82.337,76",
+        "year_battery_discharge_kwh": "84.710,45"
+      }
+    }
+  },
+  {
+    "raw": {
+      "power_w": 4343.179427166882,
+      "pv_dc_w": 8754.711329269245,
+      "bkw_w": 4160.257939517342,
+      "home_w": 4024.2729516772333,
+      "grid_import_w": 8329.048349010132,
+      "grid_export_w": 2933.735535752345,
+      "battery_charge_w": 308.04324558888595,
+      "battery_discharge_w": 9080.395925713623,
+      "battery_soc": 51.16984031650803,
+      "today_pv_kwh": 703.6548579880757,
+      "today_home_kwh": 1566.0126372338516,
+      "today_grid_import_kwh": 1031.4317554450065,
+      "today_grid_export_kwh": 1126.8409239883501,
+      "today_battery_charge_kwh": 1068.5831733211503,
+      "today_battery_discharge_kwh": 1347.874387864162,
+      "energy_date": "2026-12-05"
+    },
+    "display": {
+      "version": 1,
+      "kind": "live",
+      "energy_date": "2026-12-05",
+      "small": {
+        "solar": "4,34 kW",
+        "home": "4,02 kW",
+        "battery": "51 %"
+      },
+      "power": {
+        "power_w": "4,34 kW",
+        "pv_dc_w": "8,75 kW",
+        "bkw_w": "4,16 kW",
+        "home_w": "4,02 kW",
+        "grid_import_w": "8,33 kW",
+        "grid_export_w": "2,93 kW",
+        "battery_charge_w": "308 W",
+        "battery_discharge_w": "9,08 kW"
+      },
+      "battery": "51 %",
+      "energy": {
+        "today_pv_kwh": "703,65 kWh",
+        "today_home_kwh": "1566,01 kWh",
+        "today_grid_import_kwh": "1031,43 kWh",
+        "today_grid_export_kwh": "1126,84 kWh",
+        "today_battery_charge_kwh": "1068,58 kWh",
+        "today_battery_discharge_kwh": "1347,87 kWh"
+      }
+    },
+    "history": {
+      "kind": "history",
+      "month_id": "2026-12",
+      "year_id": "2026",
+      "month_pv_kwh": 54984.244164629235,
+      "month_home_kwh": 2503.1605559228674,
+      "month_grid_import_kwh": 64682.12673965411,
+      "month_grid_export_kwh": 15942.482713964933,
+      "month_battery_charge_kwh": 24667.659804976938,
+      "month_battery_discharge_kwh": 18509.113091555897,
+      "year_pv_kwh": 30512.117428512476,
+      "year_home_kwh": 99427.11984194306,
+      "year_grid_import_kwh": 43958.98250169757,
+      "year_grid_export_kwh": 83481.81898101805,
+      "year_battery_charge_kwh": 73450.3273934781,
+      "year_battery_discharge_kwh": 82154.6823912711
+    },
+    "historyDisplay": {
+      "version": 1,
+      "kind": "history",
+      "month_id": "2026-12",
+      "year_id": "2026",
+      "energy": {
+        "month_pv_kwh": "54.984,24",
+        "month_home_kwh": "2.503,16",
+        "month_grid_import_kwh": "64.682,13",
+        "month_grid_export_kwh": "15.942,48",
+        "month_battery_charge_kwh": "24.667,66",
+        "month_battery_discharge_kwh": "18.509,11",
+        "year_pv_kwh": "30.512,12",
+        "year_home_kwh": "99.427,12",
+        "year_grid_import_kwh": "43.958,98",
+        "year_grid_export_kwh": "83.481,82",
+        "year_battery_charge_kwh": "73.450,33",
+        "year_battery_discharge_kwh": "82.154,68"
+      }
+    }
+  }
+]

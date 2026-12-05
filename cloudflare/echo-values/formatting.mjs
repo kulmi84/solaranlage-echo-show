@@ -1,3 +1,4 @@
+import {checkedDisplay} from "./display-text.mjs";
 export async function skillToken(env, send = (url, init) => globalThis.fetch(url, init)) {
   const response = await send('https://api.amazon.com/auth/o2/token', {
     method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(8000),
@@ -18,6 +19,7 @@ const digest = async value => hex(await crypto.subtle.digest("SHA-256", new Text
 
 export function snapshot(row, now) {
   const data = JSON.parse(row.live_json);
+  const display = checkedDisplay(data.display, data);
   const at = Date.parse(row.live_at);
   if (!Number.isFinite(at) || at > now + 60000) throw Error("invalid_timestamp");
   const number = (value, maximum) => {
@@ -30,7 +32,7 @@ export function snapshot(row, now) {
   }).format(value);
   const power = key => {
     const value = number(data[key], 10000000);
-    return value >= 1000 ? formatted(value / 1000, 2) + " kW" : formatted(value, 0) + " W";
+    return display ? display.small[key === "power_w" ? "solar" : "home"] : value >= 1000 ? formatted(value / 1000, 2) + " kW" : formatted(value, 0) + " W";
   };
   const parts = new Intl.DateTimeFormat("de-DE", {
     timeZone: row.timezone || "Europe/Berlin", day: "2-digit", month: "2-digit",
@@ -39,7 +41,7 @@ export function snapshot(row, now) {
   const part = key => parts.find(p => p.type === key).value;
   const stale = now - at > 180000;
   return {solar: power("power_w"), home: power("home_w"),
-    battery: formatted(number(data.battery_soc, 100), 0) + " %",
+    battery: (number(data.battery_soc, 100), display ? display.small.battery : formatted(data.battery_soc, 0) + " %"),
     stamp: (stale ? "Veraltet: " : "Stand: ") + `${part("day")}.${part("month")}.${part("year")}, ${part("hour")}:${part("minute")}`,
     sampleTime: at, stale};
 }

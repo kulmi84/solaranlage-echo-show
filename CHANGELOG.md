@@ -2,7 +2,7 @@
 
 - Zusätzliche, versionierte Anzeigetexte für kleine Kachel und Vollbild aus Home Assistant.
 - Rohwerte, Uploadintervalle, Sensorauswahl und Kontoverknüpfung unverändert.
-- Kompatibel mit dem bisherigen Backend; Nutzung der Texte und Cloudflare-Entlastung folgen mit dessen separater Aktivierung.
+- Backend für die Zusatztexte am 05.12.2026 aktiviert; Eingang und gleiche Ausgabe geprüft. CPU-Ersparnis bisher nicht belastbar quantifiziert.
 - Keine Änderung am veröffentlichten Alexa-Skill oder Echo-Widget durch diesen HACS-Release.
 
 ## 21.11.2026 · Alexa 1.1.0 (Build 2311), eingereicht

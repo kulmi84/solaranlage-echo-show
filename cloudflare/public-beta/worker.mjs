@@ -1,3 +1,4 @@
+import {checkedDisplay} from "./display-text.mjs";
 // Separate multi-household backend. No access to the single-household tables.
 import { publicPage } from './public-pages.mjs';
 import { reviewerRoute, reviewerEnabled, demoValues } from './reviewer.mjs';
@@ -53,6 +54,8 @@ export function metrics(input) {
     if (result.power_w === null || !/^\d{4}-\d{2}-\d{2}$/.test(input.energy_date || '')) failure('invalid_data');
     result.energy_date = input.energy_date;
   }
+  const display = checkedDisplay(input.display, result, true);
+  if (display) result.display = display;
   return result;
 }
 async function writer(request, env) {

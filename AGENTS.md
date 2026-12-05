@@ -1,5 +1,12 @@
 # Verbindlich: Funktionsbestand erhalten, Aenderungen vorher abstimmen
 
+HACS-Anzeigetexte, Stand 05.12.2026: HACS 1.2.0 ist veroeffentlicht und die
+Backend-Erweiterung aktiv. Optionale display.version=1-Texte bleiben an genau
+denselben Rohdaten-Upload gebunden. Empfangszeit, Veraltet-Status und Perioden
+weiter serverseitig pruefen. Alten HA-/FHEM-Formatierungsweg erhalten; fehlende
+oder ungueltige Zusatztexte fallen darauf zurueck. Keine Einsparquote oder
+Cloudflare-Free-Eignung aus dem ersten Zwei-Minuten-Vergleich ableiten.
+
 Explizite Nutzervorgabe vom 21.11.2026:
 Bei jeder neuen Version bleiben alle bisher umgesetzten Funktionen und das
 bestehende Verhalten erhalten. Nur den konkret beauftragten Umfang aendern.
