@@ -404,6 +404,21 @@ export function resolveStage(request,env){
   return {...env,STAGE:'live',WIDGET_PACKAGE_ID:env.LIVE_PACKAGE_ID,DATASTORE_NAMESPACE:env.LIVE_DATASTORE_NAMESPACE,DATASTORE_KEY:env.LIVE_DATASTORE_KEY||'snapshot'};
  fail(403,'wrong_scope');
 }
+export function publishFailureCode(error) {
+ const allowed=['delivery_busy','lease_expired','not_configured','invalid_timestamp','invalid_measurement'];
+ if (allowed.includes(error?.code)) return error.code;
+ const message=[error?.message,error?.cause?.message].filter(x=>typeof x==='string').join(' ').toLowerCase();
+ if(message.includes('lease_expired'))return 'lease_expired';
+ if(/too many.*(?:subrequest|api request)|subrequest.*limit/.test(message))return 'subrequest_limit';
+ if(message.includes('d1') || message.includes('sqlite')) {
+  if(/daily|quota|rows written|write.*limit|exceeded.*limit/.test(message))return 'd1_quota';
+  if(/too many.*quer|quer.*limit/.test(message))return 'd1_query_limit';
+  return 'd1_error';
+ }
+ if(/lwa_\d{3}|invalid_lwa_response/.test(message))return 'amazon_auth';
+ if(error?.name==='TimeoutError')return 'timeout';
+ return 'unexpected';
+}
 export default {
   async fetch(request,env){
     try{
@@ -431,7 +446,7 @@ export default {
       const store=storeFullscreenPublishProfile(env);
       if(store) console.log(JSON.stringify({event:'echo_values_store_fullscreen_publish',...await publish(store,controller.scheduledTime)}));
     }
-    catch{console.log(JSON.stringify({event:'echo_values_publish',result:'failed'}));}
+    catch(error){console.log(JSON.stringify({event:'echo_values_publish',result:'failed',reason:publishFailureCode(error)}));}
   }
 };
 
