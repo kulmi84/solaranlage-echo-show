@@ -1,9 +1,10 @@
 """Optional versioned display strings; raw measurements remain authoritative.
 
-No current-time status is uploaded: freshness and period validity belong to the
-receiver. This module has no HA, network, locale or account dependencies.
+Upload-bound time text is prepared here; receiving code retains authorization
+and period checks. No automatic stale warning is requested for this format. This module has no HA, network, locale or account dependencies.
 """
 from decimal import Decimal, ROUND_HALF_UP
+from datetime import timezone
 import math
 
 POWER_KEYS = ("power_w", "pv_dc_w", "bkw_w", "home_w", "grid_import_w",
@@ -42,20 +43,35 @@ def _power(value, *, small=False):
     return _fixed(value, 0, small=small) + " W"
 
 
-def display_values(payload):
+def _timed_display(text, observed_at):
+    if observed_at is None:
+        return text
+    if observed_at.tzinfo is None or observed_at.utcoffset() is None:
+        raise ValueError("An aware upload timestamp is required")
+    text["version"] = 2
+    if text["kind"] == "history":
+        text["time"] = {"status": "Stand " + observed_at.astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M") + " UTC · alle 6 Stunden"}
+    else:
+        text["time"] = {"small": observed_at.strftime("Stand: %d.%m.%y, %H:%M"),
+                        "status": observed_at.strftime("Stand %d.%m.%Y, %H:%M Uhr") + " · Auto alle 60 s · Tageswerte aus HA-Statistik",
+                        "monthLabel": observed_at.strftime("MONAT · %Y-%m"), "yearLabel": observed_at.strftime("JAHR · %Y")}
+    return text
+
+
+def display_values(payload, observed_at=None):
     """Return only deterministic text for the same upload, never credentials.
 
     Missing values stay missing. Dates are identifiers, not a claim that the
     values are still current when a receiver later renders them.
     """
     if payload.get("kind") == "history":
-        return {"version": 1, "kind": "history",
+        return _timed_display({"version": 1, "kind": "history",
                 "month_id": payload["month_id"], "year_id": payload["year_id"],
                 "energy": {f"{prefix}_{name}_kwh": _fixed(
                     _number(payload.get(f"{prefix}_{name}_kwh")), 2, grouping=True)
-                    for prefix in ("month", "year") for name in ENERGY_NAMES}}
+                    for prefix in ("month", "year") for name in ENERGY_NAMES}}, observed_at)
     battery = _number(payload.get("battery_soc"), 100)
-    return {"version": 1, "kind": "live", "energy_date": payload["energy_date"],
+    return _timed_display({"version": 1, "kind": "live", "energy_date": payload["energy_date"],
             "small": {"solar": _power(payload.get("power_w"), small=True),
                       "home": _power(payload.get("home_w"), small=True),
                       "battery": _fixed(battery, 0, small=True) + " %" if battery is not None else "—"},
@@ -63,4 +79,4 @@ def display_values(payload):
             "battery": _fixed(battery, 0) + " %" if battery is not None else "—",
             "energy": {f"today_{name}_kwh": _fixed(_number(payload.get(f"today_{name}_kwh")), 2) + " kWh"
                        if _number(payload.get(f"today_{name}_kwh")) is not None else "—"
-                       for name in ENERGY_NAMES}}
+                       for name in ENERGY_NAMES}}, observed_at)

@@ -58,7 +58,7 @@ class SolarUploader(DataUpdateCoordinator):
             payload.update(energy_values(self.mapping, stats, "today"), energy_date=now.date().isoformat())
             state["missing_values"] = [key for key, value in payload.items() if value is None]
             try:
-                await self.relay.call("POST", "/v1/pv", {**payload, "display": display_values(payload)})
+                await self.relay.call("POST", "/v1/pv", {**payload, "display": display_values(payload, now)})
                 state.update(status="online", last_upload=dt_util.utcnow().isoformat())
                 bucket = (now.year, now.month, now.day, now.hour // 6)
                 if self.last_history != bucket:
@@ -66,7 +66,7 @@ class SolarUploader(DataUpdateCoordinator):
                     year = await self.statistics(now.replace(month=1, day=1, hour=0, minute=0, second=0, microsecond=0), now, "year")
                     history = {"kind": "history", "month_id": now.strftime("%Y-%m"), "year_id": now.strftime("%Y"),
                                **energy_values(self.mapping, month, "month"), **energy_values(self.mapping, year, "year")}
-                    await self.relay.call("POST", "/v1/pv", {**history, "display": display_values(history)})
+                    await self.relay.call("POST", "/v1/pv", {**history, "display": display_values(history, dt_util.now())})
                     # Retry unavailable recorder results next minute rather than freezing them for six hours.
                     selected = [self.mapping[key] for key in ENERGY_KEYS if self.mapping.get(key)]
                     def has_statistics(response, entity):
