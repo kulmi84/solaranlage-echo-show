@@ -2,14 +2,18 @@
 import {retryScope,retryClient,observeRetry,failedRetry,verifiedRetry,queueRetryResume,retryAuthority,flushRetrySignals} from './retry_pause.mjs';
 import {snapshot, skillToken} from './formatting.mjs';
 import {fullscreen} from './fullscreen.mjs';
+import {storeDisplayRequired} from './display-policy.mjs';
+import {issueFullscreen,resumeFullscreen} from './fullscreen_session.mjs';
+import {deliveryEnabled,saveFullscreenDelivery,deliverySnapshot,publishFullscreenDelivery} from './fullscreen_delivery.mjs';
 import {connectionClient,observeConnection,connectionState,connectionReply,setConnectionState,removeConnections,linkedConnectionRow,flushConnectionSignals} from './account_connection.mjs';
 function valueSnapshot(row, now, env) {
-  const result = snapshot(row, now);
+  const options = {requireDisplay:storeDisplayRequired(env), requireTime:storeDisplayRequired(env) && env.STORE_HA_TIME_TEXT_REQUIRED==='true'};
+  const result = snapshot(row, now, options);
   if (env.FULLSCREEN_DATASTORE_ENABLED === 'true' && ((env.STAGE === 'development'
-      && env.WIDGET_PACKAGE_ID === 'Solaranlage1811') || (env.FULLSCREEN_STORE_ENABLED === 'true'
+      && ['Solaranlage1811','SolaranlageDEV2311'].includes(env.WIDGET_PACKAGE_ID)) || (env.FULLSCREEN_STORE_ENABLED === 'true'
       && ['development','live'].includes(env.STAGE) && env.WIDGET_PACKAGE_ID === 'SolarAccountImageBuild1211'
       && env.DATASTORE_NAMESPACE === 'SolarAccountImagesV3'))) {
-    try { result.fullscreen = fullscreen(row, now); } catch { /* Retain last valid fullscreen. */ }
+    try { result.fullscreen = fullscreen(row, now, options); } catch { /* Retain last valid fullscreen. */ }
   }
   return result;
 }
@@ -109,11 +113,13 @@ async function registerUnlocked(request,env,now=Date.now(),send,verifiedLinkRow=
     if(contents.length)delivery=await deliver(env,[data.deviceId],contents,send);
   }
   if(data.resumeWidgetRetries===true && initial && retryScope(env))await wakeRetryWidgets(env,who,data.deviceId,occurred,{stage:env.STAGE,packageId:env.WIDGET_PACKAGE_ID,instanceId:data.instanceId,household:row.id,generation},now,send);
-  return reply({registered:true,binding:await digest(JSON.stringify([env.STAGE,who,row.id,generation])),...(initial?{snapshot:initial}:{}),...(delivery?{delivery}:{}),...(connection?{connection}:{})});
+  const fullscreenAuth=data.fullscreenStart===true && env.STAGE==='live' && env.WIDGET_PACKAGE_ID==='SolarAccountImageBuild1211' && !verifiedLinkRow
+    ? {...await fullscreenStart(row,data,env,now,who),pv:reading(row,now)} : {};
+  return reply({...fullscreenAuth,registered:true,binding:await digest(JSON.stringify([env.STAGE,who,row.id,generation])),...(initial?{snapshot:initial}:{}),...(delivery?{delivery}:{}),...(connection?{connection}:{})});
 }
 async function refreshRegisteredUnlocked(request,env,now,send) {
   await internal(request,env);
-  const dev1811=env.STAGE==='development'&&env.WIDGET_PACKAGE_ID==='Solaranlage1811'&&env.WIDGET_PACKAGE_ID===env.TEST_PACKAGE_ID;
+  const dev1811=env.STAGE==='development'&&['Solaranlage1811','SolaranlageDEV2311'].includes(env.WIDGET_PACKAGE_ID)&&env.WIDGET_PACKAGE_ID===env.TEST_PACKAGE_ID;
   if(!dev1811&&(env.STAGE!=='live'||env.WIDGET_PACKAGE_ID!==env.LIVE_PACKAGE_ID))fail(403,'wrong_scope');
   if(env.PUBLISH_ENABLED!=='true')fail(503,'publishing_disabled');
   const retryRequest=request.clone();
@@ -169,7 +175,9 @@ async function refreshRegisteredUnlocked(request,env,now,send) {
     ?await deliver(env,[data.deviceId],[{...current,binding}],send):null;
   console.log(JSON.stringify({event:'registered_refresh',result:'reply_ready',trigger:['mount','reveal','minute'].includes(data.trigger)?data.trigger:'other',sampleAgeSeconds:Math.round((now-current.sampleTime)/1000)}));
   if(delivery)console.log(JSON.stringify({event:dev1811?'dev_refresh_delivery':'live_refresh_delivery',accepted:delivery.accepted,failed:delivery.failed,trigger:['mount','reveal','minute'].includes(data.trigger)?data.trigger:'other'}));
-  return reply({registered:true,refreshed:true,binding,snapshot:{...current,binding},pv:reading(row,now),...(delivery?{delivery}:{}),...(connection?{connection}:{})});
+  const storePresentation = env.__STORE_DISPLAY_PRESENTATION === true
+    ? {...snapshot(row,now,{requireDisplay:true,requireTime:env.STORE_HA_TIME_TEXT_REQUIRED==='true'}),fullscreen:fullscreen(row,now,{requireDisplay:true,requireTime:env.STORE_HA_TIME_TEXT_REQUIRED==='true'}),binding} : null;
+  return reply({registered:true,refreshed:true,binding,snapshot:{...current,binding},pv:reading(row,now),...(storePresentation?{storePresentation}:{}),...(delivery?{delivery}:{}),...(connection?{connection}:{})});
 }
 async function removeUnlocked(request,env,now=Date.now()) {
   await internal(request,env);const data=await body(request),occurred=scope(data,env,now);device(data,data.removeAll!==true);
@@ -211,7 +219,10 @@ async function relinkUnlocked(request,env,now,send){
 }
 export async function read(request,env,now=Date.now()) {
   const row=await linked(request,env,now);if(!row.live_json)fail(404,'no_data');
-  return reply(reading(row,now));
+  const value=reading(row,now);
+  if(env.STORE_DISPLAY_TEXT_REQUIRED==='true' && request.headers.get('X-Solar-Store-Display')==='1')
+    value.storePresentation={...snapshot(row,now,{requireDisplay:true,requireTime:env.STORE_HA_TIME_TEXT_REQUIRED==='true'}),fullscreen:fullscreen(row,now,{requireDisplay:true,requireTime:env.STORE_HA_TIME_TEXT_REQUIRED==='true'})};
+  return reply(value);
 }
 function reading(row,now){
   const parts=new Intl.DateTimeFormat('en-CA',{timeZone:row.timezone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);
@@ -251,6 +262,9 @@ async function publishUnlocked(env,now=Date.now(),send=(url,init)=>globalThis.fe
   if(env.PUBLISH_ENABLED!=='true')return {enabled:false,accepted:0,failed:0,households:0};
   if(!env.WIDGET_PACKAGE_ID||!env.DATASTORE_NAMESPACE||!env.DATASTORE_KEY||!['live','development'].includes(env.STAGE))fail(503,'not_configured');
   await connectionSignals(env,now,send);
+  const independent=await publishFullscreenDelivery(env,now,digest,valueSnapshot,
+    (targets,key,contents)=>deliver({...env,DATASTORE_KEY:key},targets,contents,send));
+  if(independent.enabled)console.log(JSON.stringify({event:'echo_independent_fullscreen_publish',...independent}));
   const cursor=await env.DB.prepare('SELECT device_id FROM echo_value_publish_cursor WHERE stage=?').bind(env.STAGE).first();
   const started=Date.now();
   const {results}=await env.DB.prepare('SELECT d.device_id,d.household,d.subject_hash,d.updated_at,d.generation,h.write_hash,h.timezone,h.live_at,h.live_json,h.history_at,h.history_json FROM echo_value_devices d JOIN households h ON h.id=d.household WHERE d.stage=? AND d.active=1 AND h.disabled=0 AND EXISTS(SELECT 1 FROM echo_value_usages u WHERE u.stage=d.stage AND u.device_id=d.device_id AND u.subject_hash=d.subject_hash AND u.active=1 AND u.package_id=?) ORDER BY CASE WHEN d.device_id>? THEN 0 ELSE 1 END,d.device_id LIMIT 100').bind(env.STAGE,env.WIDGET_PACKAGE_ID,cursor?.device_id||'').all();
@@ -320,11 +334,16 @@ export async function readVoice(request,env,now=Date.now(),send=(url,init)=>glob
  const who=await subject(data.userId,env);
  const rows=(await env.DB.prepare('SELECT d.stage,d.household,d.generation,h.write_hash,u.instance_id,u.package_id FROM echo_value_devices d JOIN echo_value_usages u ON u.stage=d.stage AND u.device_id=d.device_id AND u.subject_hash=d.subject_hash JOIN households h ON h.id=d.household WHERE d.device_id=? AND d.subject_hash=? AND d.active=1 AND u.active=1 AND h.disabled=0 AND ((d.stage=\'live\' AND u.package_id=?) OR (d.stage=\'development\' AND u.package_id=?)) AND NOT EXISTS(SELECT 1 FROM echo_value_revocations r WHERE r.stage=d.stage AND r.subject_hash=d.subject_hash AND r.revoked_at>=d.updated_at) AND (EXISTS(SELECT 1 FROM access_tokens a WHERE a.tenant=h.id AND a.expires>?) OR EXISTS(SELECT 1 FROM refresh_tokens a WHERE a.tenant=h.id AND a.expires>?))').bind(data.deviceId,who,env.LIVE_PACKAGE_ID||'',env.TEST_PACKAGE_ID||'',Math.floor(now/1000),Math.floor(now/1000)).all()).results;
  const valid=[];for(const row of rows)if(row.generation===await digest(row.write_hash))valid.push(row);
- if(!valid.length)fail(401,'verified_registration_required');
+ if(!valid.length){
+  if(data.fullscreenStart===true && tokenHousehold && env.STAGE==='live' && env.WIDGET_PACKAGE_ID==='SolarAccountImageBuild1211')
+    return reply({registered:false,...await fullscreenStartLocked(tokenHousehold,data,env,now,who),pv:reading(tokenHousehold,now)});
+  fail(401,'verified_registration_required');
+ }
  if(tokenHousehold && valid.some(row=>row.household!==tokenHousehold.id))fail(401,'account_binding_mismatch');
  if(new Set(valid.map(r=>JSON.stringify([r.household,r.generation]))).size!==1)fail(409,'ambiguous_registration');
  valid.sort((a,b)=>(a.stage==='live'?0:1)-(b.stage==='live'?0:1)||a.instance_id.localeCompare(b.instance_id));
- const target=valid[0],selected={...env,STAGE:target.stage,WIDGET_PACKAGE_ID:target.package_id,DATASTORE_NAMESPACE:target.stage==='live'?env.LIVE_DATASTORE_NAMESPACE:env.TEST_DATASTORE_NAMESPACE,DATASTORE_KEY:'snapshot'};
+ const target=valid[0],selected={...env,STAGE:target.stage,WIDGET_PACKAGE_ID:target.package_id,DATASTORE_NAMESPACE:target.stage==='live'?env.LIVE_DATASTORE_NAMESPACE:env.TEST_DATASTORE_NAMESPACE,DATASTORE_KEY:'snapshot',
+   __STORE_DISPLAY_PRESENTATION:storeDisplayRequired(env) && target.package_id!=='SolarAccountImageBuild1211'};
  // Resolve only an already verified exact account/device association. The normal
  // refresh revalidates it under its stage lock before reading or delivering data.
  const scoped=new Request(request.url,{method:'POST',headers:request.headers,body:JSON.stringify({...data,stage:target.stage,packageId:target.package_id,instanceId:target.instance_id})});
@@ -333,7 +352,26 @@ export async function readVoice(request,env,now=Date.now(),send=(url,init)=>glob
   try{await locked({...env,__send:send},guarded=>wakeRetryWidgets(env,who,data.deviceId,Date.parse(data.occurredAt),{stage:target.stage,packageId:target.package_id,instanceId:target.instance_id,household:target.household,generation:target.generation},now,guarded));}
   catch{console.log(JSON.stringify({event:'widget_retry_wake',result:'retry_later'}));}
  }
- return reply({...result,resolvedStage:target.stage,resolvedPackageId:target.package_id,instanceId:target.instance_id});
+ const fullscreenAuth=data.fullscreenStart===true && tokenHousehold && env.STAGE==='live' && env.WIDGET_PACKAGE_ID==='SolarAccountImageBuild1211'
+  ? await fullscreenStartLocked(tokenHousehold,data,env,now,who) : {};
+ return reply({...result,...fullscreenAuth,resolvedStage:target.stage,resolvedPackageId:target.package_id,instanceId:target.instance_id});
+}
+export async function readFullscreen(request,env,now=Date.now()){
+ await internal(request,env);const data=await body(request);scope(data,env,now);device(data,false);
+ const who=await subject(data.userId,env),row=await resumeFullscreen(data,env,now,who,digest);
+ if(request.headers.has('Authorization') && (await linked(request,env,now)).id!==row.id)fail(401,'account_binding_mismatch');
+ return reply({fullscreenAuthorized:true,fullscreenSession:data.fullscreenSession,pv:reading(row,now),
+  ...await deliverySnapshot(env,row,data.fullscreenSession,now,digest,valueSnapshot)});
+}
+async function fullscreenStart(row,data,env,now,who){
+ const capability=await issueFullscreen(row,data,env,now,who,digest);
+ await saveFullscreenDelivery(env,data,who,capability,now);
+ return {fullscreenAuthorized:true,fullscreenSession:capability,
+  ...await deliverySnapshot(env,row,capability,now,digest,valueSnapshot)};
+}
+async function fullscreenStartLocked(row,data,env,now,who){
+ return deliveryEnabled(env)?locked(env,()=>fullscreenStart(row,data,env,now,who))
+  :fullscreenStart(row,data,env,now,who);
 }
 export async function remove(request,env,now=Date.now()){
  await internal(request,env);return locked(env,()=>removeUnlocked(request,env,now));
@@ -353,6 +391,8 @@ export function resolveStage(request,env){
  const stage=request.headers.get('X-Solar-Stage')||env.STAGE;
  if(stage===env.STAGE){
   const pkg=request.headers.get('X-Solar-Package');
+  if(stage==='development'&&pkg==='SolaranlageDEV2311'&&env.TEST_PACKAGE_ID==='Solaranlage1811'&&env.TEST_DATASTORE_NAMESPACE==='Solaranlage1811')
+   return {...env,WIDGET_PACKAGE_ID:pkg,TEST_PACKAGE_ID:pkg,DATASTORE_NAMESPACE:'Solaranlage1811',DATASTORE_KEY:'snapshot'};
   if(stage==='development'&&pkg&&pkg===env.TEST_PACKAGE_ID&&env.TEST_DATASTORE_NAMESPACE)
    return {...env,WIDGET_PACKAGE_ID:pkg,DATASTORE_NAMESPACE:env.TEST_DATASTORE_NAMESPACE,DATASTORE_KEY:'snapshot'};
   if(stage==='development'&&pkg&&pkg===env.LIVE_PACKAGE_ID&&env.LIVE_DATASTORE_NAMESPACE)
@@ -373,6 +413,7 @@ export default {
       if(path==='/internal/register'&&request.method==='POST')return await register(request,env);
       if(path==='/internal/refresh'&&request.method==='POST')return await refreshRegistered(request,env);
       if(path==='/internal/voice'&&request.method==='POST')return await readVoice(request,env);
+      if(path==='/internal/fullscreen'&&request.method==='POST')return await readFullscreen(request,env);
       if(path==='/internal/remove'&&request.method==='POST')return await remove(request,env);
       if(path==='/internal/unlink'&&request.method==='POST')return await unlink(request,env);
       if(path==='/internal/relink'&&request.method==='POST')return await relink(request,env);
@@ -387,7 +428,6 @@ export default {
   },
   async scheduled(controller,env){
     try{
-      console.log(JSON.stringify({event:'echo_values_publish',...await publish(fullscreenPublishProfile(env)||env,controller.scheduledTime)}));
       const store=storeFullscreenPublishProfile(env);
       if(store) console.log(JSON.stringify({event:'echo_values_store_fullscreen_publish',...await publish(store,controller.scheduledTime)}));
     }

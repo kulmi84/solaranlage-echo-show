@@ -1,4 +1,6 @@
+import {dateTimeFormatter} from './date-time-format.mjs';
 import {checkedDisplay} from "./display-text.mjs";
+import {UPDATE_MESSAGE} from "./display-policy.mjs";
 export async function skillToken(env, send = (url, init) => globalThis.fetch(url, init)) {
   const response = await send('https://api.amazon.com/auth/o2/token', {
     method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(8000),
@@ -17,7 +19,7 @@ const store = "https://api.eu.amazonalexa.com/v1/datastore/commands";
 const hex = bytes => Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, "0")).join("");
 const digest = async value => hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
 
-export function snapshot(row, now) {
+export function snapshot(row, now, {requireDisplay = false, requireTime = false} = {}) {
   const data = JSON.parse(row.live_json);
   const display = checkedDisplay(data.display, data);
   const at = Date.parse(row.live_at);
@@ -26,24 +28,30 @@ export function snapshot(row, now) {
     if (!Number.isFinite(value) || value < 0 || value > maximum) throw Error("invalid_measurement");
     return value;
   };
+  // Validate before deciding to show an update notice. Bad data stays an error.
+  if (requireDisplay) {
+    number(data.power_w, 10000000); number(data.home_w, 10000000); number(data.battery_soc, 100);
+  }
+  const timed = display?.version === 2 ? display.time : null;
+  const blocked = requireDisplay && (!display || (requireTime && !timed));
   const formatted = (value, digits) => new Intl.NumberFormat("de-DE", {
     useGrouping: false, minimumFractionDigits: digits, maximumFractionDigits: digits,
     roundingMode: "halfExpand"
   }).format(value);
   const power = key => {
     const value = number(data[key], 10000000);
-    return display ? display.small[key === "power_w" ? "solar" : "home"] : value >= 1000 ? formatted(value / 1000, 2) + " kW" : formatted(value, 0) + " W";
+    return blocked ? "" : display ? display.small[key === "power_w" ? "solar" : "home"] : value >= 1000 ? formatted(value / 1000, 2) + " kW" : formatted(value, 0) + " W";
   };
-  const parts = new Intl.DateTimeFormat("de-DE", {
+  const parts = !timed && !requireTime ? dateTimeFormatter("de-DE", {
     timeZone: row.timezone || "Europe/Berlin", day: "2-digit", month: "2-digit",
     year: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
-  }).formatToParts(at);
+  }).formatToParts(at) : [];
   const part = key => parts.find(p => p.type === key).value;
-  const stale = now - at > 180000;
+  const stale = !requireTime && !timed && now - at > 180000;
   return {solar: power("power_w"), home: power("home_w"),
-    battery: (number(data.battery_soc, 100), display ? display.small.battery : formatted(data.battery_soc, 0) + " %"),
-    stamp: (stale ? "Veraltet: " : "Stand: ") + `${part("day")}.${part("month")}.${part("year")}, ${part("hour")}:${part("minute")}`,
-    sampleTime: at, stale};
+    battery: (number(data.battery_soc, 100), blocked ? "" : display ? display.small.battery : formatted(data.battery_soc, 0) + " %"),
+    stamp: timed ? timed.small : requireTime ? "" : (stale ? "Veraltet: " : "Stand: ") + `${part("day")}.${part("month")}.${part("year")}, ${part("hour")}:${part("minute")}`,
+    sampleTime: at, stale, ...(requireDisplay ? {displayPolicy:1, updateMessage:blocked ? UPDATE_MESSAGE : ""} : {})};
 }
 
 export async function sendSnapshot(env, now = Date.now(), send = fetch, observe = () => {}) {

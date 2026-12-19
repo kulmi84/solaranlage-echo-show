@@ -1,4 +1,6 @@
+import {dateTimeFormatter} from './date-time-format.mjs';
 import {checkedDisplay} from "./display-text.mjs";
+import {UPDATE_MESSAGE,HISTORY_MESSAGE} from "./display-policy.mjs";
 // Text payload for the existing native fullscreen layout, from the same DB row.
 // Exact binary rounding matches Python's existing f-string renderer.
 export function fixed(value, digits = 2, grouping = false) {
@@ -19,7 +21,7 @@ export function fixed(value, digits = 2, grouping = false) {
   return ((bits >> 63n) ? '-' : '') + whole + (digits ? ',' + s.slice(-digits) : '');
 }
 
-export function fullscreen(row, now) {
+export function fullscreen(row, now, {requireDisplay = false, requireTime = false} = {}) {
   const d = JSON.parse(row.live_json), at = Date.parse(row.live_at);
   const display = checkedDisplay(d.display, d);
   if (!Number.isFinite(at) || at > now + 60000) throw Error('invalid_timestamp');
@@ -33,31 +35,36 @@ export function fullscreen(row, now) {
       'battery_charge_w','battery_discharge_w','today_pv_kwh','today_home_kwh',
       'today_grid_import_kwh','today_grid_export_kwh','today_battery_charge_kwh','today_battery_discharge_kwh']) metric(key);
   metric('battery_soc', 100);
-  const parts = new Intl.DateTimeFormat('en-CA', {timeZone: row.timezone || 'Europe/Berlin',
-    year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).formatToParts(at);
+  const timed = display?.version === 2 ? display.time : null;
+  const parts = !timed && !requireTime ? dateTimeFormatter('en-CA', {timeZone: row.timezone || 'Europe/Berlin',
+    year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).formatToParts(at) : [];
   const p = name => parts.find(x => x.type === name).value;
-  const dateParts = new Intl.DateTimeFormat('en-CA', {timeZone: row.timezone || 'Europe/Berlin',
+  const dateParts = dateTimeFormatter('en-CA', {timeZone: row.timezone || 'Europe/Berlin',
     year: 'numeric', month: '2-digit', day: '2-digit'}).formatToParts(now);
   const today = ['year', 'month', 'day'].map(k => dateParts.find(x => x.type === k).value).join('-');
+  const blocked = requireDisplay && (!display || (requireTime && !timed));
   const num = (v, unit, digits = 2) => v == null ? '—' : fixed(v, digits) + ' ' + unit;
-  const power = key => {const v = metric(key);return v == null ? '—' : display ? display.power[key] : v >= 1000 ? num(v / 1000, 'kW') : num(v, 'W', 0);};
-  const energy = key => d.energy_date !== today ? '—' : display ? display.energy[key] : num(metric(key), 'kWh');
+  const power = key => {const v = metric(key);return blocked ? '' : v == null ? '—' : display ? display.power[key] : v >= 1000 ? num(v / 1000, 'kW') : num(v, 'W', 0);};
+  const energy = key => blocked ? '' : d.energy_date !== today ? '—' : display ? display.energy[key] : num(metric(key), 'kWh');
   const live = {
     live0v: power('power_w'), live0d: 'PV ' + power('pv_dc_w'), live0e: 'BKW ' + power('bkw_w'),
     live1v: power('home_w'), live2v: power('grid_export_w'), live2e: 'Bezug ' + power('grid_import_w'),
-    live3v: display ? display.battery : num(metric('battery_soc', 100), '%', 0), live3d: 'Laden ' + power('battery_charge_w'), live3e: 'Entladen ' + power('battery_discharge_w'),
+    live3v: blocked ? '' : display ? display.battery : num(metric('battery_soc', 100), '%', 0), live3d: 'Laden ' + power('battery_charge_w'), live3e: 'Entladen ' + power('battery_discharge_w'),
     daily0v: energy('today_pv_kwh'), daily1v: energy('today_home_kwh'), daily2v: energy('today_grid_export_kwh'),
     daily2e: 'Bezug ' + energy('today_grid_import_kwh'), daily3v: energy('today_battery_charge_kwh'),
     daily3e: 'Entladen ' + energy('today_battery_discharge_kwh'),
-    status: now - at > 180000 ? 'VERALTET · seit mehr als 3 Minuten kein Empfang' : `Stand ${p('hour')}:${p('minute')} Uhr · Auto alle 60 s · Tageswerte aus HA-Statistik`,
-    stale: now - at > 180000
+    status: timed ? timed.status : requireTime ? '' : now - at > 180000 ? 'VERALTET · seit mehr als 3 Minuten kein Empfang' : `Stand ${p('hour')}:${p('minute')} Uhr · Auto alle 60 s · Tageswerte aus HA-Statistik`,
+    stale: !requireTime && !timed && now - at > 180000,
+    ...(requireDisplay ? {notice: blocked ? UPDATE_MESSAGE : ''} : {})
   };
   let historyDisplay = null;
+  let historyTimed = null;
   let h = {}, historyStatus = 'Noch keine Monats- und Jahreswerte', historyTime = 0;
   if (row.history_json) {
     try {
       const raw = JSON.parse(row.history_json), received = Date.parse(row.history_at);
       historyDisplay = checkedDisplay(raw.display, raw);
+      historyTimed = historyDisplay?.version === 2 ? historyDisplay.time : null;
       if (!Number.isFinite(received) || received > now + 60000) throw Error('invalid_history');
       for (const prefix of ['month', 'year']) {
         const period = today.slice(0, prefix === 'month' ? 7 : 4);
@@ -69,16 +76,19 @@ export function fullscreen(row, now) {
       }
       historyTime = received;
       historyStatus = 'Stand ' + row.history_at.slice(0, 16).replace('T', ' ') + ' UTC · alle 6 Stunden';
-      if (now - received > 22200000) historyStatus = 'VERALTET · Monats-/Jahreswerte seit über 6 Stunden ohne Upload';
-      if (raw.month_id !== today.slice(0, 7)) historyStatus = 'Neuer Monat · aktuelle Monatswerte stehen noch aus';
+      if (!requireTime && !historyTimed && now - received > 22200000) historyStatus = 'VERALTET · Monats-/Jahreswerte seit über 6 Stunden ohne Upload';
+      if (!requireTime && !historyTimed && raw.month_id !== today.slice(0, 7)) historyStatus = 'Neuer Monat · aktuelle Monatswerte stehen noch aus';
     } catch {h = {}; historyDisplay = null; historyStatus = 'Monats- und Jahreswerte nicht verfügbar';}
   }
-  const history = {monthLabel: 'MONAT · ' + today.slice(0, 7), yearLabel: 'JAHR · ' + today.slice(0, 4), historyStatus};
+  const historyBlocked = requireDisplay && historyTime > 0 && (!historyDisplay || (requireTime && !historyTimed));
+  const historyNotice = historyBlocked ? (display ? HISTORY_MESSAGE : UPDATE_MESSAGE) : '';
+  if (historyTimed) historyStatus=historyTimed.status;
+  const history = {...(requireDisplay ? {notice:historyNotice} : {}), monthLabel: timed ? timed.monthLabel : 'MONAT · ' + today.slice(0, 7), yearLabel: timed ? timed.yearLabel : 'JAHR · ' + today.slice(0, 4), historyStatus};
   for (const prefix of ['month', 'year']) {
-    const f = key => h[`${prefix}_${key}_kwh`] == null ? '—' : historyDisplay ? historyDisplay.energy[`${prefix}_${key}_kwh`] : fixed(h[`${prefix}_${key}_kwh`], 2, true);
+    const f = key => historyBlocked ? '' : h[`${prefix}_${key}_kwh`] == null ? '—' : historyDisplay ? historyDisplay.energy[`${prefix}_${key}_kwh`] : fixed(h[`${prefix}_${key}_kwh`], 2, true);
     for (const [i, key] of ['pv', 'home', 'grid_export', 'battery_charge'].entries()) history[prefix + i + 'v'] = f(key);
     history[prefix + '2e'] = 'Bezug ' + f('grid_import') + ' kWh';
     history[prefix + '3e'] = '↓ ' + f('battery_discharge') + ' kWh';
   }
-  return {schema: 1, sampleTime: at, historyTime, live, history};
+  return {schema: 1, sampleTime: at, historyTime, live, history, ...(requireDisplay ? {displayPolicy:1} : {})};
 }

@@ -15,10 +15,22 @@ const energy = (v,group=false) => v == null ? '—' : fixed(v || 0,2,group)+(gro
 
 export function checkedDisplay(input, raw, verify=false) {
   try {
-    if (!record(input) || !record(raw) || JSON.stringify(input).length > 4096 || input.version !== 1) return null;
+    if (!record(input) || !record(raw) || JSON.stringify(input).length > 4096 || ![1,2].includes(input.version)) return null;
     const history = own(raw,'month_id');
     const keys = history ? ['version','kind','month_id','year_id','energy'] : ['version','kind','energy_date','small','power','battery','energy'];
+    if (input.version === 2) keys.push('time');
     if (!exact(input,keys) || input.kind !== (history?'history':'live')) return null;
+    if (input.version === 2) {
+      const t=input.time;
+      const timeKeys=history?['status']:['small','status','monthLabel','yearLabel'];
+      if (!exact(t,timeKeys)) return null;
+      if (timeKeys.some(k=>typeof t[k]!=='string'||t[k].length>160||/[<>\r\n]/.test(t[k]))) return null;
+      if (history) {
+        if (!/^Stand \d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC · alle 6 Stunden$/.test(t.status)) return null;
+      } else if (!/^Stand: \d{2}\.\d{2}\.\d{2}, \d{2}:\d{2}$/.test(t.small)
+        || !/^Stand \d{2}\.\d{2}\.\d{4}, \d{2}:\d{2} Uhr · Auto alle 60 s · Tageswerte aus HA-Statistik$/.test(t.status)
+        || !/^MONAT · \d{4}-\d{2}$/.test(t.monthLabel) || !/^JAHR · \d{4}$/.test(t.yearLabel)) return null;
+    }
     const energyKeys = (history?['month','year']:['today']).flatMap(p=>energies.map(k=>`${p}_${k}_kwh`));
     if (!exact(input.energy,energyKeys)) return null;
     for (const k of energyKeys) {
