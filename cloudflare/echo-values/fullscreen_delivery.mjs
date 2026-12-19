@@ -21,7 +21,7 @@ export async function deliverySnapshot(env,row,capability,now,digest,valueSnapsh
 export async function publishFullscreenDelivery(env,now,digest,valueSnapshot,deliver){
  if(!deliveryEnabled(env))return {enabled:false,accepted:0,failed:0};
  const rows=(await env.DB.prepare('SELECT * FROM echo_fullscreen_deliveries WHERE expires_at>? ORDER BY issued_at LIMIT 100').bind(now).all()).results;
- let accepted=0,failed=0;
+ let accepted=0,failed=0,skipped=0;
  for(const lease of rows){
   try{
    // Re-use the exact independent reader's HMAC, grant, generation, account
@@ -40,8 +40,14 @@ export async function publishFullscreenDelivery(env,now,digest,valueSnapshot,del
    if(!current)continue;
    fullscreenStore.snapshot.deliveryExpiresAt=current.expires_at;
    const result=await deliver([lease.device_id],deliveryKey,[fullscreenStore.snapshot]);
-   accepted+=result.accepted;failed+=result.failed;
-  }catch{failed++;}
+   accepted+=result.accepted;failed+=result.failed;skipped+=result.skipped||0;
+  }catch(error){
+   if(env.__CRON_DIAG && error?.code && ['fullscreen_revoked','fullscreen_account_changed','fullscreen_grant_invalid','fullscreen_session_invalid','fullscreen_session_required','fullscreen_delivery_expired','wrong_scope'].includes(error.code)) {
+    const k=error.code;env.__CRON_DIAG.rejections[k]=(env.__CRON_DIAG.rejections[k]||0)+1;
+   }
+   if(env.__CRON_DIAG && !error?.code){const k=error?.name==='TimeoutError'||error?.name==='AbortError'?'fullscreen_timeout':'fullscreen_unexpected';env.__CRON_DIAG.rejections[k]=(env.__CRON_DIAG.rejections[k]||0)+1;}
+   failed++;
+  }
  }
- return {enabled:true,selected:rows.length,accepted,failed};
+ return {enabled:true,selected:rows.length,accepted,failed,...(env.__CRON_DELIVERY_BACKOFF?{skipped}: {})};
 }

@@ -2,6 +2,12 @@ import {dateTimeFormatter} from './date-time-format.mjs';
 import {checkedDisplay} from "./display-text.mjs";
 import {UPDATE_MESSAGE} from "./display-policy.mjs";
 export async function skillToken(env, send = (url, init) => globalThis.fetch(url, init)) {
+  const cache=env.__CRON_TOKEN_CACHE;
+  if(!cache)return requestSkillToken(env,send);
+  if(!cache.promise)cache.promise=requestSkillToken(env,send).catch(error=>{cache.promise=null;throw error;});
+  return cache.promise;
+}
+async function requestSkillToken(env, send) {
   const response = await send('https://api.amazon.com/auth/o2/token', {
     method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(8000),
     headers: {'Content-Type': 'application/x-www-form-urlencoded'},
@@ -24,13 +30,14 @@ export function snapshot(row, now, {requireDisplay = false, requireTime = false}
   const display = checkedDisplay(data.display, data);
   const at = Date.parse(row.live_at);
   if (!Number.isFinite(at) || at > now + 60000) throw Error("invalid_timestamp");
-  const number = (value, maximum) => {
+  const number = (value, maximum, optional = false) => {
+    if(optional && requireDisplay && value == null)return null;
     if (!Number.isFinite(value) || value < 0 || value > maximum) throw Error("invalid_measurement");
     return value;
   };
   // Validate before deciding to show an update notice. Bad data stays an error.
   if (requireDisplay) {
-    number(data.power_w, 10000000); number(data.home_w, 10000000); number(data.battery_soc, 100);
+    number(data.power_w, 10000000); number(data.home_w, 10000000, true); number(data.battery_soc, 100, true);
   }
   const timed = display?.version === 2 ? display.time : null;
   const blocked = requireDisplay && (!display || (requireTime && !timed));
@@ -39,7 +46,8 @@ export function snapshot(row, now, {requireDisplay = false, requireTime = false}
     roundingMode: "halfExpand"
   }).format(value);
   const power = key => {
-    const value = number(data[key], 10000000);
+    const value = number(data[key], 10000000, key !== 'power_w');
+    if(value === null)return blocked ? '' : '—';
     return blocked ? "" : display ? display.small[key === "power_w" ? "solar" : "home"] : value >= 1000 ? formatted(value / 1000, 2) + " kW" : formatted(value, 0) + " W";
   };
   const parts = !timed && !requireTime ? dateTimeFormatter("de-DE", {
@@ -48,8 +56,9 @@ export function snapshot(row, now, {requireDisplay = false, requireTime = false}
   }).formatToParts(at) : [];
   const part = key => parts.find(p => p.type === key).value;
   const stale = !requireTime && !timed && now - at > 180000;
+  const battery = number(data.battery_soc, 100, true);
   return {solar: power("power_w"), home: power("home_w"),
-    battery: (number(data.battery_soc, 100), blocked ? "" : display ? display.small.battery : formatted(data.battery_soc, 0) + " %"),
+    battery: blocked ? "" : battery === null ? '—' : display ? display.small.battery : formatted(battery, 0) + " %",
     stamp: timed ? timed.small : requireTime ? "" : (stale ? "Veraltet: " : "Stand: ") + `${part("day")}.${part("month")}.${part("year")}, ${part("hour")}:${part("minute")}`,
     sampleTime: at, stale, ...(requireDisplay ? {displayPolicy:1, updateMessage:blocked ? UPDATE_MESSAGE : ""} : {})};
 }
@@ -142,9 +151,3 @@ export default {
     }
   }
 };
-
-
-
-
-
-

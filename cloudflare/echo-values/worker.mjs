@@ -1,3 +1,4 @@
+import {loadDeliveryBackoff,readyDeliveryTargets,recordDeliveryResults} from './delivery-backoff.mjs';
 // Prepared migration candidate. No automatic deployment or household backfill.
 import {retryScope,retryClient,observeRetry,failedRetry,verifiedRetry,queueRetryResume,retryAuthority,flushRetrySignals} from './retry_pause.mjs';
 import {snapshot, skillToken} from './formatting.mjs';
@@ -8,6 +9,7 @@ import {deliveryEnabled,saveFullscreenDelivery,deliverySnapshot,publishFullscree
 import {connectionClient,observeConnection,connectionState,connectionReply,setConnectionState,removeConnections,linkedConnectionRow,flushConnectionSignals} from './account_connection.mjs';
 function valueSnapshot(row, now, env) {
   const options = {requireDisplay:storeDisplayRequired(env), requireTime:storeDisplayRequired(env) && env.STORE_HA_TIME_TEXT_REQUIRED==='true'};
+  if(env.__CRON_DIAG)env.__CRON_DIAG.renderCalls++;
   const result = snapshot(row, now, options);
   if (env.FULLSCREEN_DATASTORE_ENABLED === 'true' && ((env.STAGE === 'development'
       && ['Solaranlage1811','SolaranlageDEV2311'].includes(env.WIDGET_PACKAGE_ID)) || (env.FULLSCREEN_STORE_ENABLED === 'true'
@@ -232,7 +234,26 @@ function reading(row,now){
     history:row.history_json?{...JSON.parse(row.history_json),received_at:row.history_at}:null};
 }
 function emptySnapshot(){return {solar:'—',home:'—',battery:'—',stamp:'',sampleTime:0,stale:false,binding:''};}
+export function deliveryFailureSummary(targets, results) {
+ const allowed=['DEVICE_UNAVAILABLE','DEVICE_PERMANENTLY_UNAVAILABLE','INVALID_TARGET','DATASTORE_UNAVAILABLE','DATA_STORE_SUPPORT_REQUIRED','STORAGE_LIMIT_EXCEEDED','DATASTORE_INTERNAL_ERROR'];
+ const counts={};
+ for(const target of targets){
+  const matches=Array.isArray(results)?results.filter(x=>x?.deviceId===target):[];
+  if(matches.some(x=>x.type==='SUCCESS'))continue;
+  const rawType=matches[0]?.type;
+  const type=matches.length && (allowed.includes(rawType)||(typeof rawType==='string'&&/^[A-Z_]{1,60}$/.test(rawType)))?rawType:matches.length?'other':'missing_result';
+  counts[type]=(counts[type]||0)+1;
+ }
+ return counts;
+}
+function reportDeliveryRejections(env,targets,results) {
+ if(!env.__CRON_DIAG)return;
+ const reasons=deliveryFailureSummary(targets,results);
+ for(const [key,n] of Object.entries(reasons))env.__CRON_DIAG.rejections[key]=(env.__CRON_DIAG.rejections[key]||0)+n;
+}
 async function deliver(env,targets,contents,send){
+ const allTargets=targets;targets=readyDeliveryTargets(env,targets);
+ if(!targets.length && allTargets.length)return {accepted:0,failed:0,skipped:allTargets.length};
  if(!targets.length)return {accepted:0,failed:0};
  if(!env.DATASTORE_NAMESPACE||!env.DATASTORE_KEY)fail(503,'not_configured');
  const token=await skillToken(env,send);let accepted=0;
@@ -241,11 +262,13 @@ async function deliver(env,targets,contents,send){
    method:'POST',redirect:'manual',signal:AbortSignal.timeout(5000),
    headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
    body:JSON.stringify({target:{type:'DEVICES',items:batch},commands:contents.map(content=>({type:'PUT_OBJECT',namespace:env.DATASTORE_NAMESPACE,key:env.DATASTORE_KEY,content}))})});
-  if(!response.ok)fail(503,'delivery_failed');const result=await boundedResponse(response);
+  if(!response.ok){if(env.__CRON_DIAG)env.__CRON_DIAG.httpFailures[response.status]=(env.__CRON_DIAG.httpFailures[response.status]||0)+1;fail(503,'delivery_failed');}const result=await boundedResponse(response);
+  reportDeliveryRejections(env,batch,result.results);
+  await recordDeliveryResults(env,batch,result.results);
   accepted+=new Set((result.results||[]).filter(x=>batch.includes(x.deviceId)&&x.type==='SUCCESS').map(x=>x.deviceId)).size;
  }
  if(accepted!==targets.length)fail(503,'delivery_failed');
- return {accepted,failed:0};
+ return {accepted,failed:0,...(allTargets.length!==targets.length?{skipped:allTargets.length-targets.length}:{})};
 }
 async function wakeRetryWidgets(env,who,deviceId,occurred,source,now,send){
   try{
@@ -268,7 +291,7 @@ async function publishUnlocked(env,now=Date.now(),send=(url,init)=>globalThis.fe
   const cursor=await env.DB.prepare('SELECT device_id FROM echo_value_publish_cursor WHERE stage=?').bind(env.STAGE).first();
   const started=Date.now();
   const {results}=await env.DB.prepare('SELECT d.device_id,d.household,d.subject_hash,d.updated_at,d.generation,h.write_hash,h.timezone,h.live_at,h.live_json,h.history_at,h.history_json FROM echo_value_devices d JOIN households h ON h.id=d.household WHERE d.stage=? AND d.active=1 AND h.disabled=0 AND EXISTS(SELECT 1 FROM echo_value_usages u WHERE u.stage=d.stage AND u.device_id=d.device_id AND u.subject_hash=d.subject_hash AND u.active=1 AND u.package_id=?) ORDER BY CASE WHEN d.device_id>? THEN 0 ELSE 1 END,d.device_id LIMIT 100').bind(env.STAGE,env.WIDGET_PACKAGE_ID,cursor?.device_id||'').all();
-  const groups=new Map();let failed=0;
+  const groups=new Map();let failed=0,skipped=0;
   for(const row of results){if(await digest(row.write_hash)!==row.generation)continue;
     const groupKey=JSON.stringify([row.household,row.subject_hash]);
     if(!groups.has(groupKey))groups.set(groupKey,{row,devices:[]});
@@ -276,7 +299,7 @@ async function publishUnlocked(env,now=Date.now(),send=(url,init)=>globalThis.fe
   if(!groups.size)return {enabled:true,accepted:0,failed:0,households:0};
   const token=await skillToken(env,async(url,init)=>{const response=await send(url,init);if(!response.ok)return response;return Response.json(await boundedResponse(response));});let accepted=0;
   for(const {row,devices} of groups.values()){
-    let content;try{content={...valueSnapshot(row,now,env),binding:await digest(JSON.stringify([env.STAGE,row.subject_hash,row.household,row.generation]))};}catch{failed+=devices.length;continue;}
+    let content;try{content={...valueSnapshot(row,now,env),binding:await digest(JSON.stringify([env.STAGE,row.subject_hash,row.household,row.generation]))};}catch(error){if(env.__CRON_DIAG){const k='render_'+publishFailureCode(error);env.__CRON_DIAG.rejections[k]=(env.__CRON_DIAG.rejections[k]||0)+devices.length;}failed+=devices.length;continue;}
     for(let at=0;at<devices.length;at+=20){
       if(Date.now()-started>40000)break;
       const selected=devices.slice(at,at+20),targets=[];
@@ -287,20 +310,23 @@ async function publishUnlocked(env,now=Date.now(),send=(url,init)=>globalThis.fe
         const fresh=freshRows.find(r=>r.device_id===expected.device_id);
         if(fresh && !fresh.disabled && fresh.subject_hash===expected.subject_hash && fresh.household===expected.household && fresh.updated_at===expected.updated_at && fresh.generation===expected.generation && fresh.generation===await digest(fresh.write_hash))targets.push(expected.device_id);
       }
+      const ready=readyDeliveryTargets(env,targets);skipped+=targets.length-ready.length;targets.splice(0,targets.length,...ready);
       if(!targets.length)continue;
       try{
         const response=await send('https://api.eu.amazonalexa.com/v1/datastore/commands',{method:'POST',redirect:'manual',signal:AbortSignal.timeout(5000),
           headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
           body:JSON.stringify({target:{type:'DEVICES',items:targets},commands:[{type:'PUT_OBJECT',namespace:env.DATASTORE_NAMESPACE,key:env.DATASTORE_KEY,content}]})});
-        if(!response.ok)throw Error('delivery_failed');
+        if(!response.ok){if(env.__CRON_DIAG)env.__CRON_DIAG.httpFailures[response.status]=(env.__CRON_DIAG.httpFailures[response.status]||0)+1;throw Error('delivery_failed');}
         const body=await boundedResponse(response);
+        reportDeliveryRejections(env,targets,body.results);
+        await recordDeliveryResults(env,targets,body.results);
         const ok=new Set((body.results||[]).filter(r=>targets.includes(r.deviceId)&&r.type==='SUCCESS').map(r=>r.deviceId));
         accepted+=ok.size;failed+=targets.length-ok.size;
-      }catch{failed+=targets.length;}
+      }catch(error){if(env.__CRON_DIAG){const k='widget_'+publishFailureCode(error);env.__CRON_DIAG.rejections[k]=(env.__CRON_DIAG.rejections[k]||0)+targets.length;}failed+=targets.length;}
     }
   }
   if(results.length)await env.DB.prepare('INSERT INTO echo_value_publish_cursor(stage,device_id) VALUES(?,?) ON CONFLICT(stage) DO UPDATE SET device_id=excluded.device_id').bind(env.STAGE,results[results.length-1].device_id).run();
-  return {enabled:true,accepted,failed,households:groups.size,selected:results.length};
+  return {enabled:true,accepted,failed,households:groups.size,selected:results.length,...(env.__CRON_DELIVERY_BACKOFF?{skipped}: {})};
 }
 // A finite lease serializes all mutations and outbound writes for this stage.
 // No retry inside a cron run: failures retain the previous object; next minute retries.
@@ -416,7 +442,8 @@ export function publishFailureCode(error) {
   return 'd1_error';
  }
  if(/lwa_\d{3}|invalid_lwa_response/.test(message))return 'amazon_auth';
- if(error?.name==='TimeoutError')return 'timeout';
+ if(error?.name==='TimeoutError'||error?.name==='AbortError')return 'timeout';
+ if(error?.name==='TypeError' && /fetch|network|connection/.test(message))return 'network';
  return 'unexpected';
 }
 export default {
@@ -444,10 +471,20 @@ export default {
   async scheduled(controller,env){
     try{
       const store=storeFullscreenPublishProfile(env);
-      if(store) console.log(JSON.stringify({event:'echo_values_store_fullscreen_publish',...await publish(store,controller.scheduledTime)}));
+      if(store) {
+        const diagnostic={authRequests:0,commandRequests:0,renderCalls:0,httpFailures:{},rejections:{}};
+        store.__CRON_DIAG=diagnostic;
+        store.__CRON_TOKEN_CACHE={promise:null};
+        if(env.DELIVERY_PENDING_BACKOFF_ENABLED==='true')store.__CRON_DELIVERY_BACKOFF=await loadDeliveryBackoff(store,Date.now());
+        const observedSend=(url,init)=>{
+          if(url==='https://api.amazon.com/auth/o2/token')diagnostic.authRequests++;
+          else if(url==='https://api.eu.amazonalexa.com/v1/datastore/commands')diagnostic.commandRequests++;
+          return globalThis.fetch(url,init);
+        };
+        try {console.log(JSON.stringify({event:'echo_values_store_fullscreen_publish',...await publish(store,controller.scheduledTime,observedSend)}));}
+        finally {console.log(JSON.stringify({event:'echo_cron_work_diagnostic',...diagnostic}));}
+      }
     }
     catch(error){console.log(JSON.stringify({event:'echo_values_publish',result:'failed',reason:publishFailureCode(error)}));}
   }
 };
-
-

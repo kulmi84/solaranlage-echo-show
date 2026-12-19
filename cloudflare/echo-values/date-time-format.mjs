@@ -16,3 +16,7 @@ export function dateTimeFormatter(locale, options) {
   formatters.set(key, formatter);
   return formatter;
 }
+
+// Pre-initialize the common, fixed period-check configuration at module startup.
+// This stores only the formatter; each call still formats its own current time.
+dateTimeFormatter('en-CA', {timeZone:'Europe/Berlin',year:'numeric',month:'2-digit',day:'2-digit'});
